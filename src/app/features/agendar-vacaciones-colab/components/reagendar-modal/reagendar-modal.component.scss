@@ -1,0 +1,448 @@
+@use '../../../../shared/styles/design-system' as ds;
+
+.reagendar-container {
+    padding: 0;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--app-surface);
+
+    &.loading {
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: ds.$primary;
+    font-weight: 500;
+}
+
+/* Cabecera unificada de modales: navy + subrayado amarillo Coppel */
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: var(--app-header-bg);
+    color: var(--app-on-header);
+    border-block-end: 3px solid ds.$brand;
+
+    h1 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--app-on-header);
+    }
+
+    .btn-close {
+        @include ds.btn-icon;
+        color: var(--app-on-header);
+
+        .clt { inline-size: 1.25rem; block-size: 1.25rem; &::before { font-size: 1.25rem; } }
+
+        &:hover:not(:disabled) {
+            background: rgb(255 255 255 / 0.12);
+            color: var(--app-on-header);
+        }
+
+        &:focus-visible { outline-color: var(--app-on-header); }
+    }
+}
+
+.modal-content {
+    padding: 2rem;
+}
+
+.calendar-section {
+    display: flex;
+    justify-content: center;
+    margin-block-end: 1rem;
+
+    // La plantilla gestiona la selección: se neutraliza el resaltado nativo
+    // en días libres (estilos de marca en styles/primeng-overrides.scss).
+    ::ng-deep .custom-reagendar-calendar {
+        display: block;
+        max-inline-size: 100%;
+
+        .p-datepicker-day-selected:not(:has(.day-full, .day-half, .day-ghost)) {
+            background: transparent;
+            color: inherit;
+        }
+    }
+}
+
+.calendar-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-block-end: 1.5rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid ds.$border;
+
+    .cal-legend { margin: 0; padding: 0; list-style: none; }
+
+    .cal-legend__swatch--current {
+        background: var(--app-neutral-bg);
+        outline: 2px dashed var(--app-text-muted);
+        outline-offset: -2px;
+    }
+
+    .btn-clear {
+        @include ds.btn-ghost;
+        color: ds.$danger;
+
+        .clt { inline-size: 1.125rem; block-size: 1.125rem; &::before { font-size: 1.125rem; } }
+        &:hover:not(:disabled) { background: var(--app-danger-bg); }
+        &:disabled { color: ds.$text-muted; opacity: 0.6; }
+    }
+}
+
+/* Detalle de los dias que actualmente tiene la ausencia. Se muestra como texto
+   porque el color del calendario no alcanza a distinguir el turno de un medio
+   dia: matutino y vespertino comparten el mismo azul claro. */
+/* Las dos listas del resumen van lado a lado: a la izquierda las fechas que el
+   folio tiene hoy y a la derecha las que el usuario esta eligiendo. */
+.dias-resumen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: start;
+}
+
+.dias-actuales {
+    background: ds.$surface-subtle;
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+}
+
+.dias-actuales-titulo {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: ds.$text;
+    margin-bottom: 0.75rem;
+}
+
+.dias-actuales-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dias-actuales-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.dias-actuales-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background-color: ds.$primary; // Azul fuerte: dia completo
+
+    &.es-medio-dia {
+        background-color: var(--app-accent-muted); // Azul claro: medio dia
+    }
+}
+
+.dias-actuales-fecha {
+    font-weight: 600;
+    color: ds.$text-strong;
+    min-width: 90px;
+}
+
+.dias-actuales-detalle {
+    color: ds.$text-muted;
+}
+
+.dias-actuales-vacio {
+    margin: 0;
+    font-size: 0.875rem;
+    color: ds.$text-placeholder;
+    font-style: italic;
+}
+
+.summary-section {
+    background: ds.$surface-subtle;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+
+.info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 1.25rem;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    &--full {
+        grid-template-columns: 1fr;
+    }
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    &.full-width {
+        grid-column: 1 / -1;
+        margin-top: 0.5rem;
+        align-items: flex-start;
+    }
+
+    label {
+        color: ds.$text-muted;
+        font-weight: 500;
+        white-space: nowrap;
+        font-size: 0.95rem;
+    }
+
+    span {
+        color: ds.$text-strong;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .days-count {
+        color: ds.$text-strong;
+    }
+}
+
+.half-day-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.half-day-chip {
+    background: ds.$primary-soft;
+    color: ds.$primary;
+    padding: 0.2rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(28, 66, 232, 0.2);
+}
+
+
+.options-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 1rem;
+
+    .help-text {
+        color: ds.$text-muted;
+        font-size: 0.85rem;
+        max-width: 300px;
+        line-height: 1.4;
+    }
+
+    .actions {
+        display: flex;
+        gap: 1rem;
+    }
+}
+
+/* Botones Premium */
+.btn-primary { @include ds.btn-primary; }
+.btn-secondary { @include ds.btn-secondary; }
+
+.reagendar-confirm-message {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.75rem;
+
+    label {
+        @include ds.field-label;
+    }
+
+    .reagendar-confirm-textarea {
+        @include ds.input;
+        resize: vertical;
+    }
+}
+
+/* Botón que sustituye al antiguo interruptor de medios días */
+.btn-medios-dias {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid ds.$primary;
+    border-radius: 8px;
+    background: ds.$surface;
+    color: ds.$primary;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+        background: ds.$primary;
+        color: ds.$surface;
+    }
+
+    &:disabled {
+        border-color: ds.$border-strong;
+        color: ds.$text-muted;
+        background: ds.$surface-subtle;
+        cursor: not-allowed;
+    }
+}
+
+/* Aviso de que la selección rebasa los días del periodo original */
+.medios-dias-aviso {
+    font-size: var(--app-fs-sm);
+    color: var(--app-pending-fg);
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+}
+
+/* Contenido del diálogo de configuración de medios días */
+.medios-dias-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.medios-dias-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: ds.$primary-soft;
+
+    .medios-dias-resumen-label {
+        font-size: 0.9375rem;
+        color: ds.$text;
+    }
+
+    .medios-dias-resumen-total {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: ds.$primary;
+    }
+}
+
+.medios-dias-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.medios-dias-item {
+    padding: 0.75rem 1rem;
+    border: 1px solid ds.$border;
+    border-radius: 8px;
+}
+
+.medios-dias-item-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.medios-dias-fecha {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: ds.$primary;
+
+    /* El medio día usa el azul bajo, igual que en el calendario y la leyenda */
+    &.es-medio-dia {
+        color: var(--app-accent-muted);
+    }
+}
+
+.medios-dias-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    label {
+        font-size: 0.875rem;
+        color: ds.$text;
+    }
+}
+
+.medios-dias-turno {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed ds.$border;
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        label {
+            font-size: 0.875rem;
+            color: ds.$text;
+            cursor: pointer;
+        }
+    }
+}
+
+.loader-spinner {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    border: 3px solid ds.$border;
+    border-block-start-color: ds.$primary;
+    animation: reagendar-spin 0.8s linear infinite;
+}
+
+@keyframes reagendar-spin {
+    to { rotate: 1turn; }
+}
+
+// p-confirmDialog "Motivo del reagendado" se monta en <body>: botones con ::ng-deep
+::ng-deep .p-confirmdialog {
+    .btn-primary { @include ds.btn-primary; }
+    .btn-secondary { @include ds.btn-secondary; }
+}

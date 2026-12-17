@@ -1,0 +1,246 @@
+@use '../../shared/styles/design-system' as ds;
+
+.suplencias-page {
+  @include ds.page-container;
+  position: relative;
+}
+
+.section-bar {
+  @include ds.section-bar;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+
+  .section-title { margin: 0; }
+
+  .section-subtitle {
+    font-size: 0.875rem;
+    font-weight: 400;
+    opacity: 0.8;
+    inline-size: 100%;
+  }
+}
+
+.suplencias-content {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3rem;
+  align-items: start;
+
+  @media (max-width: 47.99em) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.suplencias-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.suplencias-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Campo Tiempo: input + calendario en overlay al hacer clic */
+:host ::ng-deep .suplencias-tiempo-calendar {
+  width: 100%;
+
+  .p-inputtext {
+    width: 100%;
+    padding: 0.625rem 2.5rem 0.625rem 0.875rem;
+    border: 1px solid ds.$border-strong;
+    border-radius: ds.$radius;
+    font-size: 0.9375rem;
+
+    /* El fondo blanco se aplica unicamente cuando el campo esta habilitado.
+       Si el empleado ya tiene una suplencia asignada el campo queda
+       deshabilitado y se respeta el gris del tema, para homologarlo con
+       los campos Equipos y Puesto. */
+    &:not(:disabled) {
+      background: var(--app-surface);
+      color: var(--app-text);
+    }
+  }
+}
+
+.suplencias-label {
+  @include ds.field-label;
+}
+
+.suplencias-input,
+.suplencias-input-wrap {
+  width: 100%;
+}
+
+.suplencias-input-wrap {
+  display: block;
+  position: relative;
+
+  .p-inputtext {
+    padding-right: 2.5rem;
+  }
+
+  .suplencias-input-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+:host ::ng-deep .suplencias-select,
+:host ::ng-deep .suplencias-select.p-select {
+  width: 100%;
+
+  .p-select,
+  .p-inputtext {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border-radius: ds.$radius;
+    border: 1px solid ds.$border-strong;
+    background: ds.$surface;
+    color: ds.$text-strong;
+    font-size: 0.9375rem;
+  }
+
+  .p-select-dropdown-icon {
+    color: ds.$text-muted;
+  }
+}
+
+:host ::ng-deep .suplencias-autocomplete {
+  width: 100%;
+
+  .p-inputtext.suplencias-input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid ds.$border-strong;
+    border-radius: ds.$radius;
+    font-size: 0.9375rem;
+
+    /* El fondo blanco se aplica unicamente cuando el campo esta habilitado.
+       Si el empleado ya tiene una suplencia asignada el campo queda
+       deshabilitado y se respeta el gris del tema, para homologarlo con
+       los campos Equipos y Puesto. */
+    &:not(:disabled) {
+      background: var(--app-surface);
+      color: var(--app-text);
+    }
+
+    &::placeholder {
+      color: var(--app-text-placeholder);
+    }
+  }
+}
+
+/* Recuadro de sugerencias del autocompletado */
+:host ::ng-deep .p-autocomplete-panel,
+:host ::ng-deep .p-autocomplete-overlay {
+  background: var(--app-surface);
+  border: 1px solid ds.$border;
+  border-radius: ds.$radius;
+  box-shadow: ds.$shadow-overlay;
+  padding: 0.25rem 0;
+}
+
+.suplencias-ac-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.suplencias-ac-numero {
+  font-weight: 600;
+  color: var(--app-text);
+  font-size: 0.9375rem;
+}
+
+.suplencias-ac-nombre {
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.suplencias-input-icon {
+  color: ds.$text-muted;
+  font-size: 1.125rem;
+}
+
+.suplencias-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.suplencias-toggle-label {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--app-text-body);
+  cursor: pointer;
+  margin: 0;
+}
+
+:host ::ng-deep .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+  background: var(--app-accent);
+}
+
+.suplencias-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  align-self: center;
+  margin-inline-start: 1.5rem;
+}
+
+.suplencias-avatar {
+  inline-size: 10rem;
+  block-size: 10rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: ds.$neutral-bg;
+  border: 1px solid ds.$border;
+}
+
+.suplencias-btn-actualizar-fecha {
+  @include ds.btn-secondary;
+  align-self: flex-start;
+}
+
+.suplencias-field-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.suplencias-btn-save {
+  @include ds.btn-secondary;
+
+  &--active {
+    @include ds.btn-primary;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .suplencias-side {
+    order: -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  .suplencias-side {
+    margin-inline-start: 0;
+  }
+
+  .suplencias-avatar {
+    inline-size: 5rem;
+    block-size: 5rem;
+  }
+}

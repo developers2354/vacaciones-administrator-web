@@ -1,0 +1,37 @@
+@if (item) {
+    @if(!item.children && item.action) {
+        <button type="button" cl-option
+            (click)="runAction(item)"
+            [attr.size]="size"
+        >
+            @if(item['iconImage']) { <img [src]="item['iconImage']" alt="" class="icon"> }
+            @else if(item['icon'])   { <span [class]="formatIcon(item['icon'])"> </span>     }
+            @if(item['name'])   { <span class="label"> {{item['name']}} </span>         }
+        </button>
+    }
+    @if(!item.children && !item.action) {
+        <a cl-option
+            [routerLink]="item.url"
+            [attr.aria-selected]="selectedItem?.url === item.url"
+            [attr.size]="size"
+        >
+            @if(item['iconImage']) { <img [src]="item['iconImage']" alt="" class="icon"> }
+            @else if(item['icon'])   { <span [class]="formatIcon(item['icon'])"> </span>     }
+            @if(item['name'])   { <span class="label"> {{item['name']}} </span>         }
+        </a>
+    }
+    @if(item.children) {
+        <button cl-option
+            (click)="selectOption(item)"
+            [attr.aria-selected]="selectedItem?.url === item.url"
+            [attr.size]="size"
+        >
+            @if(item['iconImage']) { <img [src]="item['iconImage']" alt="" class="icon"> }
+            @else if(item['icon'])   { <span [class]="formatIcon(item['icon'])"> </span>     }
+            @if(item['name'])   { <span class="label"> {{item['name']}} </span>         }
+            @if(item['url'])    {
+                <span class="clt clt-chevron-right icon"></span>
+            }
+        </button>
+    }
+}

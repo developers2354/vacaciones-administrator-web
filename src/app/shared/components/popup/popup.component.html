@@ -1,0 +1,15 @@
+<p-dialog [header]="title" [(visible)]="visible" [modal]="true" [closable]="true"
+    [style]="{ width: width, maxWidth: maxWidth }" [styleClass]="'app-popup ' + styleClass"
+    [baseZIndex]="baseZIndex" [appendTo]="appendTo"
+    (visibleChange)="visibleChange.emit($event)" (onHide)="onClose()">
+    <ng-content></ng-content>
+    @if (showFooter) {
+        <ng-template pTemplate="footer">
+            <button type="button" class="popup-btn popup-btn-cancel" (click)="onCancel()">{{ cancelLabel }}</button>
+            @if (showSaveButton) {
+                <button type="button" class="popup-btn popup-btn-save" [class.is-danger]="saveVariant === 'danger'"
+                    (click)="onSave()" [disabled]="saveDisabled">{{ saveLabel }}</button>
+            }
+        </ng-template>
+    }
+</p-dialog>

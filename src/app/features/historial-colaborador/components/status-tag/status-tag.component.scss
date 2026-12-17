@@ -1,0 +1,9 @@
+@use '../../../../shared/styles/design-system' as ds;
+
+.status-tag {
+  @include ds.tag-variant(neutral);
+
+  &--pendiente { @include ds.tag-variant(warning); }
+  &--proceso   { @include ds.tag-variant(info); }
+  &--pagado    { @include ds.tag-variant(success); }
+}

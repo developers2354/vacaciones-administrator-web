@@ -1,0 +1,177 @@
+@use '../../shared/styles/design-system' as ds;
+
+.page-container {
+    @include ds.page-container;
+    position: relative;
+}
+
+.section-bar {
+    @include ds.section-bar;
+
+    .btn-bar {
+        @include ds.btn-bar;
+
+        .clt { inline-size: 1.125rem; block-size: 1.125rem; &::before { font-size: 1.125rem; } }
+    }
+}
+
+// ── Estado vacío ────────────────────────────────────────────────────────────
+.empty-state {
+    @include ds.card;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(2rem, 6vw, 4rem) 1.5rem;
+    text-align: center;
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        inline-size: 4rem;
+        block-size: 4rem;
+        border-radius: 50%;
+        background: var(--app-header-bg);
+        color: ds.$brand;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 500;
+        color: ds.$text;
+    }
+
+    .btn-primary { @include ds.btn-primary; }
+}
+
+// ── Tabla ───────────────────────────────────────────────────────────────────
+.table-card {
+    @include ds.card;
+    padding: 0;
+    overflow: hidden;
+
+    &__head {
+        @include ds.card-header-brand;
+
+        h3 { margin: 0; font-size: inherit; font-weight: inherit; }
+    }
+
+    &__meta {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--app-on-header-muted);
+    }
+}
+
+.table-wrap {
+    overflow: auto;
+    max-inline-size: 100%;
+    container: agendadas / inline-size;
+    @include ds.focus-ring;
+}
+
+:host ::ng-deep .agendadas-table {
+    .p-datatable-table {
+        @include ds.table;
+    }
+
+    .p-datatable-thead > tr > th {
+        background: ds.$surface-subtle;
+        color: ds.$text-muted;
+    }
+
+    .p-datatable-tbody > tr {
+        background: ds.$surface;
+        color: ds.$text-strong;
+    }
+
+    .cell-num { text-align: end; }
+    .cell-action { text-align: center; inline-size: 7rem; }
+
+    .cell-dates {
+        font-weight: 500;
+        white-space: nowrap;
+        @include ds.tabular-nums;
+
+        .arrow { margin-inline: 0.375rem; color: ds.$text-muted; }
+    }
+}
+
+.btn-icon {
+    @include ds.btn-icon;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background: ds.$primary-soft;
+    color: ds.$primary;
+
+    .clt { inline-size: 1.25rem; block-size: 1.25rem; &::before { font-size: 1.25rem; } }
+
+    &:hover:not([aria-disabled='true']) { background: ds.$primary; color: var(--app-on-accent); }
+
+    &--danger {
+        background: var(--app-danger-bg);
+        color: ds.$danger;
+
+        &:hover:not([aria-disabled='true']) { background: var(--app-danger-solid); color: var(--app-on-solid); }
+    }
+
+    // Deshabilitado: sin círculo de color, ícono tenue
+    &[aria-disabled='true'] {
+        background: transparent;
+        color: ds.$text-placeholder;
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// ── Vista apilada cuando la tabla tiene poco espacio (móvil / pantalla escalada) ──
+@container agendadas (width < 40rem) {
+    :host ::ng-deep .agendadas-table {
+        .p-datatable-thead { display: none; }
+
+        .p-datatable-table,
+        .p-datatable-tbody {
+            display: block;
+            inline-size: 100%;
+        }
+
+        .p-datatable-tbody > tr {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            align-items: center;
+            gap: 0.375rem 0.25rem;
+            padding: 0.75rem 1rem;
+
+            &:not(:last-child) { border-block-end: 1px solid ds.$border; }
+
+            > td {
+                display: block;
+                inline-size: auto;
+                padding: 0;
+                border: 0;
+                text-align: start;
+            }
+
+            > td:nth-child(1) { grid-column: 1 / -1; }
+            > td:nth-child(2) { grid-column: 1; grid-row: 2; color: ds.$text-muted; &::after { content: ' días'; } }
+            > td:nth-child(3) { grid-column: 1; grid-row: 3; }
+            > td:nth-child(4) { grid-column: 2; grid-row: 2 / span 2; }
+            > td:nth-child(5) { grid-column: 3; grid-row: 2 / span 2; }
+        }
+    }
+}
+
+.pagination-wrap {
+    @include ds.pagination;
+}

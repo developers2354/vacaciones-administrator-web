@@ -1,0 +1,202 @@
+@use '../../shared/styles/design-system' as ds;
+
+.historial-page {
+  @include ds.page-container;
+}
+
+// ── Encabezado ───────────────────────────────────────────────────────────────
+.historial-header {
+  @include ds.section-bar;
+  position: relative;
+  flex-shrink: 0;
+
+  &__title {
+    margin: 0;
+    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+    font-weight: 600;
+    color: var(--app-on-header);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__search { @include ds.search-trigger; }
+}
+
+@media (max-width: 47.99em) {
+  .historial-header__actions,
+  .historial-header__search {
+    inline-size: 100%;
+  }
+}
+
+.historial-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+  min-height: 200px;
+}
+
+.historial-empty {
+  @include ds.empty-state;
+}
+
+.filter-backdrop { @include ds.filter-backdrop; }
+
+// ── Paginación ───────────────────────────────────────────────────────────────
+.pagination-wrap {
+  @include ds.pagination;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-block: 0.5rem;
+
+  .page-dots {
+    color: ds.$text-muted;
+    padding: 0 0.25rem;
+  }
+}
+
+// ── Modales (Historial y Prima vacacional comparten el mismo diseño) ────────
+$modals: historial-modal, prima-modal;
+
+@each $m in $modals {
+  :host ::ng-deep .#{$m} {
+    @include ds.modal;
+
+    .p-dialog-header-close,
+    .p-dialog-header-close-icon {
+      display: none;
+    }
+
+    .p-dialog-content {
+      padding: 0;
+    }
+  }
+
+  .#{$m}__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .#{$m}__title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--app-on-header);
+  }
+
+  .#{$m}__title-label {
+    font-weight: 400;
+    color: var(--app-on-header-muted);
+  }
+
+  .#{$m}__title-name {
+    font-weight: 600;
+  }
+
+  // Cerrar en blanco sobre la cabecera navy
+  .#{$m}__close {
+    @include ds.btn-icon;
+    color: var(--app-on-header);
+
+    .clt {
+      font-size: 1.25rem;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgb(255 255 255 / 0.12);
+      color: var(--app-on-header);
+    }
+
+    &:focus-visible { outline-color: var(--app-on-header); }
+  }
+
+  .#{$m}__body {
+    overflow: auto;
+    max-block-size: 70vh;
+    container-type: inline-size;
+    @include ds.focus-ring;
+  }
+
+  .#{$m}__table {
+    @include ds.table;
+  }
+
+  .#{$m}__empty {
+    @include ds.empty-state;
+  }
+}
+
+.num {
+  @include ds.tabular-nums;
+}
+
+.prima-modal__tag {
+  @include ds.tag-variant(neutral);
+
+  &--pendiente { @include ds.tag-variant(warning); }
+  &--retrasada { @include ds.tag-variant(danger); }
+  &--pagada    { @include ds.tag-variant(success); }
+}
+
+// ── Tabla apilada cuando el modal es angosto (móvil) ────────────────────────
+@container (width < 40rem) {
+  .historial-modal__table,
+  .prima-modal__table {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tbody tr {
+      padding-block: 0.5rem;
+
+      &:not(:last-child) {
+        border-block-end: 1px solid ds.$border;
+      }
+
+      td {
+        padding: 0.25rem 1rem;
+        border: 0;
+      }
+    }
+  }
+
+  .historial-modal__table td {
+    &:nth-child(1)::before { content: 'Fecha de vacaciones: '; }
+    &:nth-child(2)::before { content: 'Días tomados: '; }
+    &:nth-child(3)::before { content: 'Estatus: '; }
+    &:nth-child(4)::before { content: 'Autorizó: '; }
+    &:nth-child(5)::before { content: 'Observaciones: '; }
+  }
+
+  .prima-modal__table td {
+    &:nth-child(1)::before { content: 'Fecha de pago: '; }
+    &:nth-child(2)::before { content: 'Estatus: '; }
+    &:nth-child(3)::before { content: 'Autorizó: '; }
+  }
+
+  .historial-modal__table td,
+  .prima-modal__table td {
+    &::before {
+      font-weight: 600;
+      color: ds.$text-muted;
+    }
+
+    &[colspan]::before {
+      content: none;
+    }
+  }
+}

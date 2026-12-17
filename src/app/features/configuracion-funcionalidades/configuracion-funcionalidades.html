@@ -1,0 +1,69 @@
+<div class="page-container">
+    <div class="section-bar">
+        <h2 class="section-title">Funcionalidades</h2>
+    </div>
+
+    <section class="list-card">
+        <div class="list-header">
+            <div>
+                <h3 class="card-title">Prender o apagar funcionalidades</h3>
+                <p class="help">
+                    El cambio aplica para todos los usuarios del portal y de Colaborapp.
+                    Puede tardar hasta un minuto en reflejarse en todos los servidores.
+                </p>
+            </div>
+            <button type="button" class="btn-outline" (click)="cargar()" [disabled]="loading()">Actualizar</button>
+        </div>
+
+        @if (loading()) {
+            <div class="list-loading">
+                <app-loading-spinner message="Consultando funcionalidades..."></app-loading-spinner>
+            </div>
+        } @else {
+            <ul class="flag-list">
+                @for (f of flags(); track f.clave) {
+                    <li class="flag-item">
+                        <div class="flag-info">
+                            <div class="flag-title-row">
+                                <span class="flag-title" [id]="'flag-' + f.clave">{{ titulo(f) }}</span>
+                                <span class="tag" [class.tag-on]="f.habilitado" [class.tag-off]="!f.habilitado">
+                                    {{ f.habilitado ? 'Habilitada' : 'Deshabilitada' }}
+                                </span>
+                            </div>
+                            @if (detalle(f)) { <p class="flag-detail">{{ detalle(f) }}</p> }
+                            @if (f.updatedAt || f.actualizadoPor) {
+                                <p class="flag-audit">
+                                    Último cambio
+                                    @if (f.updatedAt) { el {{ formatDate(f.updatedAt) }} }
+                                    @if (f.actualizadoPor) { por el colaborador {{ f.actualizadoPor }} }
+                                </p>
+                            }
+                        </div>
+
+                        <button type="button" role="switch" class="switch"
+                            [attr.aria-checked]="f.habilitado"
+                            [attr.aria-labelledby]="'flag-' + f.clave"
+                            [class.switch--on]="f.habilitado"
+                            [disabled]="savingClave() !== null"
+                            [attr.aria-busy]="savingClave() === f.clave"
+                            (click)="alternar(f)">
+                            <span class="switch-track"><span class="switch-thumb"></span></span>
+                            <span class="switch-text">{{ savingClave() === f.clave ? 'Guardando...' : (f.habilitado ? 'Encendida' : 'Apagada') }}</span>
+                        </button>
+                    </li>
+                } @empty {
+                    <li class="empty-state">No hay funcionalidades configurables.</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <app-popup title="Apagar funcionalidad" [visible]="!!toDisable()" (visibleChange)="!$event && cancelarApagar()"
+        saveLabel="Apagar" saveVariant="danger" (save)="confirmarApagar()" (cancel)="cancelarApagar()"
+        [width]="'440px'" appendTo="body">
+        <p class="popup-text">
+            ¿Apagar <strong>{{ toDisable() ? titulo(toDisable()!) : '' }}</strong>?
+        </p>
+        <p class="popup-text popup-text--muted">{{ alApagar(toDisable()) }}</p>
+    </app-popup>
+</div>

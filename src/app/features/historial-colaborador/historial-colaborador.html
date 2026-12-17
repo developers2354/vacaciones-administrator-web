@@ -1,0 +1,150 @@
+<div class="historial-page">
+  <header class="historial-header">
+    <h1 class="historial-header__title">Historial</h1>
+    <div class="historial-header__actions">
+      @if (filterPanelOpen) {
+      <div class="filter-backdrop" (click)="filterPanelOpen = false"></div>
+      <app-vacation-filter (filterApply)="onFilterApply($event)" (filterClose)="filterPanelOpen = false"
+        [showOverlaps]="false" [showStatus]="false" />
+      }
+      <button type="button" class="historial-header__search" (click)="toggleFilterPanel()"
+        [attr.aria-expanded]="filterPanelOpen">
+        <span class="clt clt-search" aria-hidden="true"></span>
+        <span>{{ filtrosActivos ? 'Filtros aplicados' : 'Buscar colaborador' }}</span>
+        @if (filtrosActivos) { <span class="search-count">{{ filtrosActivos }}</span> }
+      </button>
+    </div>
+  </header>
+
+  <div class="historial-content">
+    @if (isLoading()) {
+    <app-loading-spinner [overlay]="true" message="Cargando historial del equipo..."></app-loading-spinner>
+    }
+    @for (record of filteredRecords; track record.employeeId) {
+    <app-employee-history-card [record]="record" (verMas)="onVerMas($event)" />
+    }
+    @empty {
+    @if (!isLoading()) {
+    <p class="historial-empty">No hay registros que coincidan con la búsqueda.</p>
+    }
+    }
+  </div>
+
+  <nav class="pagination-wrap" aria-label="Paginación del historial">
+    <button type="button" class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)"
+      aria-label="Página anterior">
+      <span class="clt clt-chevron-left" aria-hidden="true"></span>
+    </button>
+
+    @for (num of pageNumbers; track $index) {
+    @if (num === 'ellipsis') {
+    <span class="page-dots" aria-hidden="true">…</span>
+    } @else {
+    <button type="button" class="page-num" [class.active]="num === currentPage()"
+      [attr.aria-current]="num === currentPage() ? 'page' : null" (click)="goToPage(num)">
+      {{ num }}
+    </button>
+    }
+    }
+
+    <button type="button" class="page-btn" [disabled]="currentPage() * pageSize >= totalRecords()"
+      (click)="goToPage(currentPage() + 1)" aria-label="Página siguiente">
+      <span class="clt clt-chevron-right" aria-hidden="true"></span>
+    </button>
+  </nav>
+</div>
+
+<p-dialog [(visible)]="historialModalVisible" [modal]="true" [draggable]="false" [resizable]="false" [closable]="false"
+  [style]="{ width: 'min(1100px, 94vw)' }" [contentStyle]="{ padding: '0' }"
+  [styleClass]="'historial-modal'" (onHide)="closeHistorialModal()">
+  <ng-template #header>
+    <div class="historial-modal__header">
+      <h2 class="historial-modal__title">
+        <span class="historial-modal__title-label">Historial: </span>
+        <span class="historial-modal__title-name">{{ selectedRecord?.employeeName ?? '' }}</span>
+      </h2>
+      <button type="button" class="historial-modal__close" (click)="closeHistorialModal()" title="Cerrar"
+        aria-label="Cerrar">
+        <span class="clt clt-close" aria-hidden="true"></span>
+      </button>
+    </div>
+  </ng-template>
+
+  <div class="historial-modal__body" tabindex="0" role="region" aria-label="Historial de vacaciones">
+    @if (historialLoading) {
+    <app-loading-spinner message="Cargando historial..."></app-loading-spinner>
+    }
+    <table class="historial-modal__table" aria-label="Historial de vacaciones y estatus de solicitudes">
+      <thead class="historial-modal__thead">
+        <tr>
+          <th scope="col">Fecha de vacaciones</th>
+          <th scope="col">Días tomados</th>
+          <th scope="col">Estatus</th>
+          <th scope="col">Autorizó</th>
+          <th scope="col">Observaciones</th>
+        </tr>
+      </thead>
+      <tbody class="historial-modal__tbody">
+        @for (entry of selectedRecordEntries; track $index) {
+        <tr class="historial-modal__row">
+          <td>{{ entry.fechaVacaciones }}</td>
+          <td class="num">{{ entry.diasTomados }}</td>
+          <td>
+            <app-estatus-tag [estatus]="entry.estatus" />
+          </td>
+          <td>{{ entry.autorizo }}</td>
+          <td>{{ entry.observaciones }}</td>
+        </tr>
+        }
+        @if (!historialLoading && selectedRecordEntries.length === 0) {
+        <tr>
+          <td colspan="5" class="historial-modal__empty">Sin registros de vacaciones</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="primaModalVisible" [modal]="true" [draggable]="false" [resizable]="false" [closable]="false"
+  [style]="{ width: 'min(1100px, 94vw)' }" [contentStyle]="{ padding: '0' }"
+  [styleClass]="'prima-modal'" (onHide)="closePrimaModal()">
+  <ng-template #header>
+    <div class="prima-modal__header">
+      <h2 class="prima-modal__title">
+        <span class="prima-modal__title-label">Prima vacacional: </span>
+        <span class="prima-modal__title-name">{{ selectedRecordPrima?.employeeName ?? '' }}</span>
+      </h2>
+      <button type="button" class="prima-modal__close" (click)="closePrimaModal()" title="Cerrar" aria-label="Cerrar">
+        <span class="clt clt-close" aria-hidden="true"></span>
+      </button>
+    </div>
+  </ng-template>
+
+  <div class="prima-modal__body" tabindex="0" role="region" aria-label="Historial de prima vacacional">
+    <table class="prima-modal__table" aria-label="Historial de prima vacacional">
+      <thead class="prima-modal__thead">
+        <tr>
+          <th scope="col">Fecha de pago</th>
+          <th scope="col">Estatus</th>
+          <th scope="col">Autorizó</th>
+        </tr>
+      </thead>
+      <tbody class="prima-modal__tbody">
+        @for (entry of selectedPrimaEntries; track $index) {
+        <tr class="prima-modal__row">
+          <td>{{ entry.fechaPago }}</td>
+          <td>
+            <span class="prima-modal__tag" [class.prima-modal__tag--pendiente]="entry.estatus === 'pendiente'"
+              [class.prima-modal__tag--retrasada]="entry.estatus === 'retrasada'"
+              [class.prima-modal__tag--pagada]="entry.estatus === 'pagada'">
+              {{ getPrimaEstatusLabel(entry.estatus) }}
+            </span>
+          </td>
+          <td>{{ entry.autorizo }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</p-dialog>

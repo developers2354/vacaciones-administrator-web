@@ -1,0 +1,203 @@
+<div class="reagendar-container" [class.loading]="loading">
+
+    @if (isLoadingReagendado()) {
+    <app-loading-spinner [overlay]="true" message="Actualizando vacaciones..."></app-loading-spinner>
+    }
+
+    @if (!loading && details) {
+    <!-- Header del Modal -->
+    <div class="modal-header">
+        <h1>Modificar fecha</h1>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cancel()">
+            <span class="clt clt-close" aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="modal-content">
+        <!-- Calendario de 2 meses -->
+        <div class="calendar-section" #calSection>
+            <p-datepicker [(ngModel)]="dummyDate" (onSelect)="handleDateSelect($event)" [selectionMode]="'single'"
+                [numberOfMonths]="mesesCalendario()" [inline]="true" [minDate]="minDate" [defaultDate]="calendarViewDate"
+                class="custom-reagendar-calendar">
+
+                <ng-template pTemplate="date" let-date>
+                    <span [ngClass]="getDayClass(date)">{{ date.day }}</span>
+                </ng-template>
+            </p-datepicker>
+        </div>
+
+
+
+        <!-- Leyenda de colores -->
+        <div class="calendar-footer">
+            <ul class="cal-legend" aria-label="Leyenda del calendario">
+                <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--full" aria-hidden="true"></span>Día completo</li>
+                <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--half" aria-hidden="true"></span>Medio día</li>
+                <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--current" aria-hidden="true"></span>Fecha actual</li>
+            </ul>
+            <button type="button" class="btn-clear" (click)="clearSelection()"
+                [disabled]="!hasChangedSelection && selectionMap.size === 0">
+                <span class="clt clt-delete" aria-hidden="true"></span>
+                Limpiar selección
+            </button>
+        </div>
+
+        <!-- Detalle de los dias actuales y de los que se van seleccionando -->
+        @if (diasActuales.length > 0) {
+        <div class="dias-resumen">
+            <div class="dias-actuales">
+                <span class="dias-actuales-titulo">Fechas actuales a reagendar:</span>
+                <ul class="dias-actuales-lista">
+                    @for (dia of diasActuales; track dia.fecha) {
+                    <li class="dias-actuales-item">
+                        <span class="dias-actuales-dot" [class.es-medio-dia]="dia.esMedioDia"></span>
+                        <span class="dias-actuales-fecha">{{ dia.fecha | date:'dd/MM/yyyy' }}</span>
+                        <span class="dias-actuales-detalle">{{ dia.descripcion }}</span>
+                    </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="dias-actuales">
+                <span class="dias-actuales-titulo">Fechas seleccionadas:</span>
+                @if (diasSeleccionados.length > 0) {
+                <ul class="dias-actuales-lista">
+                    @for (dia of diasSeleccionados; track dia.fecha) {
+                    <li class="dias-actuales-item">
+                        <span class="dias-actuales-dot" [class.es-medio-dia]="dia.esMedioDia"></span>
+                        <span class="dias-actuales-fecha">{{ dia.fecha | date:'dd/MM/yyyy' }}</span>
+                        <span class="dias-actuales-detalle">{{ dia.descripcion }}</span>
+                    </li>
+                    }
+                </ul>
+                } @else {
+                <p class="dias-actuales-vacio">Aún no has seleccionado fechas nuevas.</p>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Resumen de fechas -->
+        <div class="summary-section">
+            <div class="info-row info-row--full">
+                <div class="info-item">
+                    <label>Tipo de vacaciones:</label>
+                    <span>{{ absenceTypeName }}</span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-item">
+                    <label>Fecha de inicio:</label>
+                    <span>{{ startDate ? (startDate | date:'dd/MM/yyyy') : '---' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Días Totales (máx. {{ maxDays }}):</label>
+                    <span class="days-count">{{ totalDays }} Días</span>
+                </div>
+            </div>
+
+            <div class="info-row">
+                <div class="info-item">
+                    <label>Fecha de término:</label>
+                    <span>{{ endDate ? (endDate | date:'dd/MM/yyyy') : '---' }}</span>
+                </div>
+
+                <!-- Medios Días: botón que abre el diálogo de configuración -->
+                <div class="options-item">
+                    <button type="button" class="btn-medios-dias" (click)="abrirConfigMediosDias()"
+                        [disabled]="selectionMap.size === 0 && diasActuales.length === 0">
+                        <span class="clt clt-clock-in-calendar" aria-hidden="true"></span>
+                        Configurar medios días
+                    </button>
+                    @if (excedeDiasPermitidos) {
+                    <p class="medios-dias-aviso">
+                        Superas los {{ maxDays }} día(s) del periodo. Marca cuáles serán medio día.
+                    </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Pie de página con botones -->
+        <div class="modal-footer">
+            <div class="help-text">
+                Elige las fechas nuevas en el calendario y usa "Configurar medios días" para indicar cuáles serán medio
+                día y con qué turno.
+            </div>
+            <div class="actions">
+                <button type="button" class="btn-secondary" (click)="cancel()">Cancelar</button>
+                <button type="button" class="btn-primary" [disabled]="selectionMap.size === 0 || excedeDiasPermitidos"
+                    (click)="confirm()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+    } @else {
+    <!-- Loader Centrado -->
+    <div class="loader-container">
+        <span class="loader-spinner" aria-hidden="true"></span>
+        <span>Cargando detalle de vacaciones...</span>
+    </div>
+    }
+    <!-- Diálogo para marcar cuáles de los días elegidos serán medio día -->
+    <app-popup [(visible)]="mostrarConfigMediosDias" title="Configura los días" saveLabel="Aceptar"
+        cancelLabel="Cancelar" (save)="aplicarConfigMediosDias()" (cancel)="cancelarConfigMediosDias()"
+        (close)="cancelarConfigMediosDias()" [width]="'480px'" [baseZIndex]="20000" [appendTo]="'body'"
+        styleClass="reagendar-medios-dias-popup">
+        <div class="medios-dias-body">
+            <div class="medios-dias-resumen">
+                <span class="medios-dias-resumen-label">Días seleccionados</span>
+                <span class="medios-dias-resumen-total">{{ totalDiasConfigurados }} días</span>
+            </div>
+
+            <ul class="medios-dias-lista">
+                @for (dia of diasConfigurables; track dia.fecha) {
+                <li class="medios-dias-item">
+                    <div class="medios-dias-item-fila">
+                        <span class="medios-dias-fecha" [class.es-medio-dia]="dia.esMedioDia">
+                            {{ dia.fechaVisible | date:'dd/MM/yyyy' }}
+                        </span>
+                        <div class="medios-dias-control">
+                            <p-toggleSwitch [(ngModel)]="dia.esMedioDia"></p-toggleSwitch>
+                            <label>Medio día</label>
+                        </div>
+                    </div>
+
+                    @if (dia.esMedioDia) {
+                    <div class="medios-dias-turno">
+                        <div class="radio-option">
+                            <p-radioButton [name]="'turnoReag-' + dia.fecha" value="m" [(ngModel)]="dia.turno"
+                                [inputId]="'mReag-' + dia.fecha"></p-radioButton>
+                            <label [for]="'mReag-' + dia.fecha">Matutino</label>
+                        </div>
+                        <div class="radio-option">
+                            <p-radioButton [name]="'turnoReag-' + dia.fecha" value="v" [(ngModel)]="dia.turno"
+                                [inputId]="'vReag-' + dia.fecha"></p-radioButton>
+                            <label [for]="'vReag-' + dia.fecha">Vespertino</label>
+                        </div>
+                    </div>
+                    }
+                </li>
+                }
+            </ul>
+        </div>
+    </app-popup>
+
+    <p-confirmDialog #cd key="reagendarConfirm" [style]="{width: '450px'}" [appendTo]="'body'">
+        <ng-template pTemplate="message">
+            <div class="reagendar-confirm-message">
+                <label for="reagendarComments">Motivo del reagendado:</label>
+                <textarea pTextarea id="reagendarComments" [(ngModel)]="comments" rows="4" [fluid]="true"
+                    placeholder="Escribe el motivo por el cual reagendas estas vacaciones..."
+                    class="reagendar-confirm-textarea"></textarea>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="footer">
+            <button type="button" class="btn-secondary" (click)="cd.onReject()">Cancelar</button>
+            <button type="button" class="btn-primary" [disabled]="!comments.trim()" (click)="cd.onAccept()">Confirmar</button>
+        </ng-template>
+    </p-confirmDialog>
+
+
+</div>

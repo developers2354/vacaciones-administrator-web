@@ -1,0 +1,160 @@
+// ═════════════════════════════════════════════════════════════════════════════
+// Tokens de la aplicación (nivel 2 y 3) construidos sobre los tokens Coltrane
+// (nivel 1, vendors/coltrane/coltrane-tokens.scss). Los componentes deben usar
+// estos `--app-*` (directamente o vía shared/styles/_design-system.scss) y no
+// valores hex sueltos.
+// ═════════════════════════════════════════════════════════════════════════════
+
+:root {
+    color-scheme: light;
+
+    // ── Tipografía Coltrane en rem ────────────────────────────────────────────
+    // Coltrane define los tamaños en px, que ignoran el tamaño de letra del
+    // navegador/SO y la escala de texto. Se redefinen aquí en rem (16px = 1rem)
+    // sin tocar el archivo del proveedor.
+    --font-size-display: 3rem;
+    --font-size-display-mobile: 2.25rem;
+    --font-size-h1: 2.25rem;
+    --font-size-h1-mobile: 1.75rem;
+    --font-size-h2: 1.75rem;
+    --font-size-h2-mobile: 1.5rem;
+    --font-size-h3: 1.5rem;
+    --font-size-h3-mobile: 1.25rem;
+    --font-size-subheader: 1.25rem;
+    --font-size-subheader-mobile: 1.125rem;
+    --font-size-body: 1rem;
+    --font-size-body-mobile: 1rem;
+    --font-size-small: 0.875rem;
+    --font-size-small-mobile: 0.875rem;
+    --font-size-caption: 0.75rem;
+    --font-size-caption-mobile: 0.75rem;
+    --font-size-caption-mini: 0.6875rem;
+    --font-size-caption-mini-mobile: 0.6875rem;
+
+    // ── Marca / acciones ──────────────────────────────────────────────────────
+    --app-accent: var(--color-primary);              // #1C42E8 acciones, enlaces, activo
+    --app-accent-hover: #1636C4;
+    --app-accent-press: var(--color-primary-press);  // #05297A
+    --app-accent-soft: color-mix(in oklab, var(--color-primary), white 92%);
+    --app-accent-muted: color-mix(in oklab, var(--color-primary), white 80%);
+    --app-on-accent: #FFFFFF;
+
+    --app-brand: var(--color-brand-coppel, #F0D224); // amarillo Coppel: solo acento
+    --app-brand-soft: color-mix(in oklab, #F0D224, white 85%);
+    --app-on-brand: #081754;
+
+    --app-navy: var(--color-text);                   // #081754 sidebar / encabezados
+    --app-header-bg: var(--app-navy);
+    --app-on-header: #FFFFFF;
+    --app-on-header-muted: rgb(255 255 255 / 0.78);
+    --app-brand-chip-bg: color-mix(in oklab, #F0D224, white 72%);
+    --app-brand-chip-fg: #081754;
+
+    // ── Texto ─────────────────────────────────────────────────────────────────
+    --app-text: #081754;          // títulos y datos (navy Coltrane)
+    --app-text-body: #2B3245;     // texto corrido
+    --app-text-muted: #5B6275;    // ayudas, subtítulos (≥ 4.5:1 sobre blanco)
+    --app-text-placeholder: #6B7285;   // ≥ 4.5:1 sobre blanco
+
+    // ── Superficies y bordes ──────────────────────────────────────────────────
+    --app-page-bg: var(--color-background-0);        // #F3F3F3
+    --app-surface: var(--color-background-body);     // #FFFFFF
+    --app-surface-subtle: #F7F8FA;
+    --app-surface-hover: #EEF1F8;
+    --app-border: #E1E3E8;        // separadores
+    --app-border-strong: #8A90A0; // bordes de controles (≥ 3:1 sobre blanco)
+
+    // ── Estados (texto oscuro sobre fondo suave) ──────────────────────────────
+    --app-success-fg: #23703A;                       // ≥ 4.5:1 sobre success-bg
+    --app-success-bg: #E7F5EB;
+    --app-warning-fg: #A33800;
+    --app-warning-bg: #FFF1E0;
+    // Pendiente: ámbar propio, distinto del amarillo de marca
+    --app-pending-fg: #8A4B00;
+    --app-pending-bg: #FFF4DB;
+    --app-danger-fg: var(--color-text-error);        // #C8180D
+    --app-danger-bg: #FDECEA;
+    // Fondos sólidos con texto blanco (botones de acción, badges): no se aclaran en oscuro
+    --app-success-solid: var(--color-text-success);
+    --app-danger-solid: var(--color-text-error);
+    --app-on-solid: #FFFFFF;
+    --app-info-fg: var(--color-text-info);           // #0062A5
+    --app-info-bg: #E6F2FB;
+    --app-neutral-fg: #4A4A4A;
+    --app-neutral-bg: #EEEFF2;
+
+    // ── Foco ──────────────────────────────────────────────────────────────────
+    --app-focus-ring: var(--color-primary);
+
+    // ── Forma, elevación, movimiento ──────────────────────────────────────────
+    --app-radius-control: 8px;
+    --app-radius-card: 12px;
+    --app-radius-pill: 999px;
+
+    --app-shadow-1: 0 1px 2px rgb(8 23 84 / 0.06);
+    --app-shadow-2: 0 2px 8px rgb(8 23 84 / 0.08);
+    --app-shadow-3: 0 12px 32px rgb(8 23 84 / 0.16);
+
+    --app-duration-fast: 150ms;
+
+    // ── Escala tipográfica (13px es el piso para texto con significado) ───────
+    --app-fs-meta: 0.75rem;    // 12 solo metadatos (fechas, contadores)
+    --app-fs-sm: 0.8125rem;    // 13 etiquetas, tags, ayudas
+    --app-fs-md: 0.875rem;     // 14 tablas y controles
+    --app-fs-body: 1rem;       // 16 cuerpo
+    --app-fs-lg: 1.25rem;      // 20 títulos de sección
+}
+
+// ── Modo oscuro: preparado, NO activo ─────────────────────────────────────────
+// Se activa agregando la clase `.cl-inverted` al <html> (mismo selector que
+// PrimeNG usa en app.config.ts: darkModeSelector).
+:root.cl-inverted {
+    color-scheme: dark;
+
+    --app-accent: #6F8BFF;
+    --app-accent-hover: #8CA2FF;
+    --app-accent-soft: rgb(111 139 255 / 0.14);
+    --app-accent-muted: rgb(111 139 255 / 0.28);
+    --app-on-accent: #081754;
+
+    --app-navy: #0F1734;
+    --app-header-bg: #1C2A5E;
+
+    --app-text: #F1F3F9;
+    --app-text-body: #D5D9E4;
+    --app-text-muted: #A5ACBD;
+    --app-text-placeholder: #8C93A5;
+
+    --app-page-bg: #0B1022;
+    --app-surface: #141A31;
+    --app-surface-subtle: #1A2140;
+    --app-surface-hover: #222A4D;
+    --app-border: #2A3255;
+    --app-border-strong: #6B7393;
+
+    --app-success-fg: #6FD48A;
+    --app-success-bg: rgb(46 138 65 / 0.2);
+    --app-warning-fg: #FFB672;
+    --app-warning-bg: rgb(207 70 0 / 0.2);
+    --app-pending-fg: #FFC266;
+    --app-pending-bg: rgb(204 140 0 / 0.2);
+    --app-danger-fg: #FF8A80;
+    --app-danger-bg: rgb(200 24 13 / 0.2);
+    --app-success-solid: #2E8A41;
+    --app-danger-solid: #C8180D;
+    --app-info-fg: #6FC1F7;
+    --app-info-bg: rgb(0 98 165 / 0.22);
+    --app-neutral-fg: #C9CDD8;
+    --app-neutral-bg: #232A45;
+
+    --app-focus-ring: #8CA2FF;
+}
+
+// ── Alto contraste de Windows ────────────────────────────────────────────────
+@media (forced-colors: active) {
+    :root {
+        --app-focus-ring: Highlight;
+        --app-border: CanvasText;
+        --app-border-strong: CanvasText;
+    }
+}

@@ -1,0 +1,127 @@
+<div class="page-container">
+    <div class="section-bar">
+        <h2 class="section-title">Estructura Organizacional</h2>
+        <button type="button" class="btn-reporte" (click)="generarReporte()">
+            <span class="clt clt-download" aria-hidden="true"></span> Descargar CSV
+        </button>
+    </div>
+
+    <!-- Indicadores -->
+    <div class="indicators-grid">
+        <div class="indicator-card">
+            <span class="indicator-label">Total de la estructura</span>
+            <span class="indicator-value">{{ kpis()?.total ?? '---' }}</span>
+        </div>
+        <div class="indicator-card">
+            <span class="indicator-label">Activos hoy</span>
+            <span class="indicator-value">{{ kpis()?.activos ?? '---' }}</span>
+        </div>
+        <div class="indicator-card">
+            <span class="indicator-label">En vacaciones</span>
+            <span class="indicator-value">{{ kpis()?.enVacaciones ?? '---' }}</span>
+        </div>
+        <div class="indicator-card">
+            <span class="indicator-label">Salidas en los próximos 7 días</span>
+            <span class="indicator-value">{{ kpis()?.proximas7d ?? '---' }}</span>
+        </div>
+    </div>
+    @if (kpisHora()) {
+        <p class="indicators-asof">Toda la estructura · Actualizado {{ kpisHora() }} h (se actualiza cada hora)</p>
+    }
+
+    <!-- Buscador (busca en todo el subárbol, igual que Suplencias) -->
+    <div class="search-bar">
+        <p-autoComplete
+            [(ngModel)]="busquedaTerm"
+            [suggestions]="busquedaResultados"
+            (completeMethod)="buscarColaboradores($event)"
+            (onSelect)="seleccionarPersona($event.value)"
+            optionLabel="nombre"
+            [minLength]="3"
+            placeholder="Buscar por nombre o número en toda la estructura..."
+            styleClass="estructura-ac"
+            appendTo="body">
+            <ng-template pTemplate="item" let-item>
+                <div class="ac-item">
+                    <span class="ac-numero">{{ item.numero }}</span>
+                    <span class="ac-nombre">{{ item.nombre }}</span>
+                    <span class="ac-puesto">{{ item.puesto }}</span>
+                </div>
+            </ng-template>
+        </p-autoComplete>
+    </div>
+
+    <!-- Chip: persona seleccionada -->
+    @if (personaBuscada) {
+    <div class="busqueda-chip">
+        <span class="chip-label">Mostrando: <strong>{{ personaBuscada.nombre }}</strong></span>
+        <button type="button" class="chip-clear" (click)="limpiarBusqueda()" title="Volver a mi estructura">
+            ✕ Volver a mi estructura
+        </button>
+    </div>
+    }
+
+    <!-- Árbol -->
+    <div class="org-tree">
+        @if (isInitialLoading()) {
+            <div class="tree-loading">Cargando estructura…</div>
+        }
+        @for (node of visibleNodes; track node.personId) {
+            <div class="org-row" [class.org-row--root]="node.depth === 0"
+                [style.--depth]="node.depth">
+
+                <!-- Botón expandir/colapsar -->
+                @if (node.hasChildren || loadingIds().has(node.personId)) {
+                    <button class="toggle-btn" (click)="toggleNode(node)"
+                        [class.toggle-btn--expanded]="node.expanded"
+                        [attr.aria-expanded]="node.expanded"
+                        [attr.aria-label]="(node.expanded ? 'Colapsar ' : 'Expandir ') + node.displayName"
+                        [disabled]="loadingIds().has(node.personId)">
+                        @if (loadingIds().has(node.personId)) {
+                            <span class="clt clt-spinner" aria-hidden="true"></span>
+                        } @else {
+                            <span>{{ node.expanded ? '−' : '+' }}</span>
+                        }
+                    </button>
+                } @else {
+                    <div class="toggle-spacer"></div>
+                }
+
+                <!-- Avatar -->
+                <div class="node-avatar" [class.node-avatar--root]="node.depth === 0"
+                    aria-hidden="true">
+                    {{ node.initials }}
+                </div>
+
+                <!-- Info -->
+                <div class="node-info">
+                    @if (node.depth === 0 && !loadingIds().has(node.personId)) {
+                        @if (node.hasChildren) {
+                            <span class="manager-badge">Líder</span>
+                        } @else {
+                            <span class="manager-badge manager-badge--colaborador">Colaborador sin personas a cargo</span>
+                        }
+                    }
+                    <span class="node-name">
+                        {{ node.displayName }}
+                        @if (node.depth === 0 && !personaBuscada) { <span class="you-badge">(Tú)</span> }
+                    </span>
+                    <span class="node-role">
+                        @if (node.depth === 0 && node.department) { {{ node.department }} · }
+                        {{ node.assignmentName }}
+                    </span>
+                </div>
+
+                <!-- Número -->
+                <span class="node-number">{{ node.employeeNumber }}</span>
+            </div>
+        }
+
+        @if (visibleNodes.length === 0 && !isInitialLoading()) {
+            <div class="empty-state">
+                <span class="clt clt-users empty-state__icon" aria-hidden="true"></span>
+                <p class="empty-state__text">No se encontraron colaboradores</p>
+            </div>
+        }
+    </div>
+</div>

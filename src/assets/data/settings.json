@@ -1,0 +1,11 @@
+{
+  "haveMenu": true,
+  "navbarMenuApi": "/assets/data/navbar-menu.json",
+  "sidebarMenuApi": "/assets/data/sidebar-menu.json",
+  "webApiBaseUrl": "/assets/data",
+  "navbarStyle": "primary",
+  "companyName": "Coppel",
+  "appName": "CoppelFramework WebClient Angular SPA",
+  "appLogo": "grupo-coppel-inverted.svg",
+  "footerTitle": "CoppelFramework WebClient Angular SPA 2025"
+}

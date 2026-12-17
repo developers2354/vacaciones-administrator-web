@@ -1,0 +1,6 @@
+<span class="status-tag"
+  [class.status-tag--pendiente]="status === 'pendiente'"
+  [class.status-tag--proceso]="status === 'proceso'"
+  [class.status-tag--pagado]="status === 'pagado'">
+  {{ displayLabel }}
+</span>

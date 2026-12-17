@@ -1,0 +1,220 @@
+<div class="detalle-container">
+    <div class="section-bar">
+        <div class="bar-left">
+            <button type="button" class="btn-back" aria-label="Regresar a solicitudes" (click)="goBack()">
+                <span class="clt clt-chevron-left" aria-hidden="true"></span>
+            </button>
+            <h2 class="section-title">Detalle de solicitud</h2>
+        </div>
+    </div>
+
+    @if (isLoading()) {
+    <app-loading-spinner [overlay]="true" message="Cargando detalle..."></app-loading-spinner>
+    }
+
+    @if (employee) {
+
+    <!-- Tarjeta del empleado con stats -->
+    <article class="employee-card" aria-labelledby="detalle-emp-name">
+        <header class="employee-info">
+            @if (employee.avatar) {
+            <img [src]="employee.avatar" alt="" class="emp-avatar" />
+            } @else {
+            <div class="emp-initials" aria-hidden="true">{{ employee.initials }}</div>
+            }
+            <div class="emp-text">
+                <h3 class="emp-name" id="detalle-emp-name">{{ employee.displayName }}</h3>
+                <span class="emp-meta">
+                    <span class="emp-id">{{ employee.workerNumber }}</span>
+                    <span class="emp-role">{{ isDirectivo ? 'Directivo' : 'Colaborador' }}</span>
+                </span>
+            </div>
+        </header>
+        <div class="card-body">
+
+            <div class="vacation-stats-grid">
+                <div class="stat-col">
+                    <span class="stat-label">Días por Decisión</span>
+                    <span class="stat-value">{{ daysSeniority }}</span>
+                </div>
+                <div class="stat-col">
+                    <span class="stat-label">Días adicionales</span>
+                    <span class="stat-value">{{ daysExtra }}</span>
+                </div>
+                <div class="stat-col">
+                    <span class="stat-label">Días Pendientes del Año Anterior</span>
+                    <span class="stat-value">{{ daysPendingLastYear }}</span>
+                </div>
+                @if (isDirectivo) {
+                <div class="stat-col">
+                    <span class="stat-label">Días por Beneficio Directivo</span>
+                    <span class="stat-value">{{ daysDirectivo }}</span>
+                </div>
+                }
+                <div class="stat-col stat-col--total">
+                    <span class="stat-label">Días disponibles</span>
+                    <span class="stat-value">{{ daysAvailable }}</span>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Lista de fechas agendadas -->
+    <div class="schedule-section">
+        <h3 class="schedule-title">Fechas agendadas</h3>
+
+        @if (!isLoading() && scheduleItems().length === 0) {
+        <div class="empty-state">Sin fechas agendadas pendientes</div>
+        }
+
+        @if (scheduleItems().length > 0) {
+        <div class="schedule-header">
+            <div class="sh-col sh-check">
+                <p-checkbox [binary]="true" [ngModel]="allSelected()" ariaLabel="Seleccionar todas" (ngModelChange)="toggleSelectAll()"></p-checkbox>
+            </div>
+            <span class="sh-col sh-dates">Fecha de inicio → Fecha de fin</span>
+            <span class="sh-col sh-duration">Duración</span>
+            <span class="sh-col sh-tipo">Tipo</span>
+            <span class="sh-col sh-motivo">Motivo</span>
+            <span class="sh-col sh-empalme">Empalme</span>
+        </div>
+
+        @for (item of scheduleItems(); track item.idu_folio) {
+        <article class="schedule-card" [class.is-selected]="isSelected(item)">
+            <div class="card-separator" [style.background-color]="item.color || null" aria-hidden="true"></div>
+            <div class="schedule-row-body">
+
+                <div class="row-col col-check">
+                    @if (!item.localStatus) {
+                    <p-checkbox [binary]="true" [ngModel]="isSelected(item)"
+                        [ariaLabel]="'Seleccionar ' + (item.fec_ini | date:'dd/MM/yyyy') + ' a ' + (item.fec_fin | date:'dd/MM/yyyy')"
+                        (ngModelChange)="toggleItem(item)"></p-checkbox>
+                    }
+                </div>
+
+                <span class="row-col col-dates">
+                    {{ item.fec_ini | date:'dd/MM/yyyy' }}
+                    <span class="date-arrow" aria-hidden="true">→</span>
+                    {{ item.fec_fin | date:'dd/MM/yyyy' }}
+                </span>
+
+                <span class="row-col col-duration">{{ getFormattedDuration(item) }}</span>
+
+                <span class="row-col col-tipo">{{ item.turno }}</span>
+
+                <span class="row-col col-motivo">{{ item.absenceType }}</span>
+
+                <div class="row-col col-empalme">
+                    @if (item.localStatus) {
+                    <app-estatus-tag [estatus]="item.localStatus" />
+                    } @else if (item.ver_marca?.length) {
+                    <button type="button" class="empalmado-clickable" (click)="openEmpalmados(item)"
+                        aria-label="Ver empalmes de estas fechas">
+                        <p-tag value="Empalmado" severity="danger" class="pill-empalmado"></p-tag>
+                    </button>
+                    }
+                </div>
+
+            </div>
+        </article>
+        }
+        }
+    </div>
+
+    <!-- Barra de acciones al seleccionar -->
+    @if (selectedCount() > 0) {
+    <div class="action-bar" role="toolbar" aria-label="Acciones sobre la selección">
+        <span class="action-bar-count" aria-live="polite">
+            <strong>{{ selectedCount() }}</strong> {{ selectedCount() === 1 ? 'fecha seleccionada' : 'fechas seleccionadas' }}
+        </span>
+        <div class="action-bar-buttons">
+            <button type="button" class="btn-bar btn-bar-rechazar" (click)="onRechazarSeleccion()">
+                <span class="clt clt-remove-circle" aria-hidden="true"></span> Rechazar
+            </button>
+            <button type="button" class="btn-bar btn-bar-aprobar" (click)="onAprobarSeleccion()">
+                <span class="clt clt-check" aria-hidden="true"></span> Aprobar
+            </button>
+        </div>
+    </div>
+    }
+
+    }
+</div>
+
+<!-- Popup: Empalmados -->
+<app-popup title="Empalmados" [(visible)]="empalmadosVisible" styleClass="empalmados-popup" [showFooter]="false"
+    (close)="empalmadosVisible = false">
+    <div class="empalmados-body">
+
+        @if (empalmadosLoading) {
+        <app-loading-spinner message="Cargando detalle..."></app-loading-spinner>
+        }
+
+        <div class="empalmados-calendar-center" #empalmesCal>
+            <p-datepicker [ngModel]="empalmadoCalendarRange" selectionMode="range" [inline]="true" [numberOfMonths]="mesesEmpalmes()"
+                [fluid]="true" [showWeek]="false" dateFormat="dd/mm/yy" styleClass="empalmados-datepicker">
+                <ng-template pTemplate="date" let-date>
+                    <span class="empalme-dia-cell" [class.empalme-dia-verde]="isEmpalmadoDiaVerde(date)"
+                        [class.empalme-dia-rojo]="isEmpalmadoDiaRojo(date)">
+{{ date.day ?? date.getDate?.() ?? '' }}</span>
+                </ng-template>
+            </p-datepicker>
+        </div>
+
+        <ul class="cal-legend empalmados-leyenda" aria-label="Leyenda del calendario">
+            <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--ok" aria-hidden="true"></span>Días solicitados</li>
+            <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--overlap" aria-hidden="true"></span>Días empalmados</li>
+        </ul>
+
+        <div class="empalmados-table-wrap">
+            <table class="empalmados-table" aria-label="Colaboradores con vacaciones empalmadas">
+                <thead>
+                    <tr>
+                        <th scope="col">Colaborador</th>
+                        <th scope="col">Nº de colaborador</th>
+                        <th scope="col">Días solicitados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (emp of empalmadosEmpalmes; track $index) {
+                    <tr>
+                        <td>{{ emp.nom_empleado }}</td>
+                        <td>{{ emp.num_empleado }}</td>
+                        <td>{{ emp.fec_ini }} — {{ emp.fec_fin }}</td>
+                    </tr>
+                    }
+                    @empty {
+                    <tr>
+                        <td colspan="3" class="empalmados-empty">Sin empalmes</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empalmados-footer-btn">
+            <button type="button" class="btn-secondary" (click)="empalmadosVisible = false">Cerrar</button>
+        </div>
+    </div>
+</app-popup>
+
+<!-- Popup: Aprobar -->
+<app-popup [title]="'Aprobar ' + selectedCount() + ' solicitud(es)'" [(visible)]="aprobarConfirmVisible"
+    saveLabel="Confirmar" cancelLabel="Cancelar" (save)="onAprobarConfirm()" (cancel)="onAprobarCancel()"
+    (close)="onAprobarCancel()">
+    <div class="confirm-body">
+        <p class="confirm-message">Se aprobarán las fechas seleccionadas de <strong>{{ employee?.displayName }}</strong>
+        </p>
+    </div>
+</app-popup>
+
+<!-- Popup: Rechazar -->
+<app-popup title="Rechazar solicitud(es)" [(visible)]="rechazarDialogVisible" saveLabel="Rechazar" saveVariant="danger" cancelLabel="Cancelar"
+    (save)="onRechazarSave()" (cancel)="onRechazarCancel()" (close)="onRechazarCancel()">
+    <div class="rechazar-modal-body">
+        <label class="rechazar-label" for="rechazar-observaciones">Observaciones</label>
+        <p class="rechazar-help">Escribe el motivo por el cual rechaza las vacaciones del colaborador</p>
+        <textarea pTextarea id="rechazar-observaciones" [(ngModel)]="rechazarObservaciones" rows="8" [fluid]="true"
+            placeholder="Escribe aquí las observaciones..." class="rechazar-textarea"></textarea>
+    </div>
+</app-popup>

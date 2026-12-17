@@ -1,0 +1,121 @@
+<div class="admin-requests-container">
+    <div class="section-bar">
+        <h2 class="section-title">Solicitudes</h2>
+        <div class="bar-actions">
+            @if (filterPanelOpen) {
+            <div class="filter-backdrop" (click)="filterPanelOpen = false"></div>
+            <app-vacation-filter (filterApply)="onFilterApply($event)" (filterClose)="filterPanelOpen = false" [showOverlaps]="false" [showStatus]="false" nameSource="team" />
+            }
+            <button type="button" class="search-wrap" (click)="toggleFilterPanel()" [attr.aria-expanded]="filterPanelOpen">
+                <span class="clt clt-search" aria-hidden="true"></span>
+                <span>{{ filtrosActivos() ? 'Filtros aplicados' : 'Buscar colaborador' }}</span>
+                @if (filtrosActivos()) { <span class="search-count">{{ filtrosActivos() }}</span> }
+            </button>
+        </div>
+    </div>
+
+    <!-- RF27: solicitudes de suplentes de mis reportes directos (yo soy su N+2) -->
+    @if (escaladas().length > 0) {
+    <section class="escaladas">
+        <h3 class="escaladas-title">Escaladas a ti</h3>
+        <p class="escaladas-help">
+            Estos colaboradores son suplentes de su jefe directo; por eso su solicitud te corresponde.
+        </p>
+        @for (e of escaladas(); track e.absenceId) {
+        <article class="escalada-card">
+            <div class="escalada-main">
+            @if (escaladaFotos()[e.employeePersonId]; as foto) {
+                <img [src]="foto" alt="" class="emp-avatar" />
+            } @else {
+                <div class="emp-initials" aria-hidden="true">{{ escaladaIniciales(e) }}</div>
+            }
+            <div class="escalada-info">
+                <span class="emp-name" [title]="e.employeeName">{{ e.employeeName }}</span>
+                <span class="emp-id">{{ e.employeeNumber }}</span>
+                <span class="escalada-detalle">
+                    {{ e.startDate | date:'dd/MM/yyyy' }} – {{ e.endDate | date:'dd/MM/yyyy' }}
+                    · {{ e.duration }} {{ e.duration === 1 ? 'día' : 'días' }}
+                </span>
+                <span class="escalada-detalle">Suplente de {{ e.managerName }}</span>
+            </div>
+            </div>
+            <div class="escalada-actions">
+                <button type="button" class="btn-escalada-rechazar" (click)="pedirRechazoEscalada(e)"
+                    [disabled]="escaladaEnAccion() !== null">Rechazar</button>
+                <button type="button" class="btn-escalada-aprobar" (click)="aprobarEscalada(e)"
+                    [disabled]="escaladaEnAccion() !== null">
+                    {{ escaladaEnAccion() === e.absenceId ? 'Enviando...' : 'Aprobar' }}
+                </button>
+            </div>
+        </article>
+        }
+    </section>
+    }
+
+    <app-popup title="Rechazar solicitud" [visible]="!!rechazoEscalada" (visibleChange)="!$event && cancelarRechazoEscalada()"
+        saveLabel="Rechazar" saveVariant="danger" (save)="confirmarRechazoEscalada()" (cancel)="cancelarRechazoEscalada()"
+        [width]="'440px'" appendTo="body">
+        <label class="escalada-label" for="rechazo-escalada">Motivo del rechazo</label>
+        <textarea id="rechazo-escalada" class="escalada-textarea" rows="3" [(ngModel)]="rechazoObservaciones"
+            placeholder="Escribe el motivo"></textarea>
+    </app-popup>
+
+    <div class="requests-list">
+        @if (isLoading()) {
+            <app-loading-spinner [overlay]="true" message="Cargando colaboradores..."></app-loading-spinner>
+        }
+
+        @for (emp of filteredRequests(); track emp.workerNumber) {
+        <article class="request-card">
+            <div class="card-body">
+                <div class="card-main">
+                    @if (emp.avatar) {
+                        <img [src]="emp.avatar" alt="" class="emp-avatar" />
+                    } @else {
+                        <div class="emp-initials" aria-hidden="true">{{ emp.initials }}</div>
+                    }
+                    <div class="emp-info">
+                        <span class="emp-name" [title]="emp.displayName">{{ emp.displayName }}</span>
+                        <span class="emp-id">{{ emp.workerNumber }}</span>
+                        <div class="emp-role-container">
+                            <span class="emp-role">{{ emp.jobTitle || 'Colaborador' }}</span>
+                            @if (emp.nomEstatus === 'Pendiente') {
+                                <span class="badge-pending">Pendiente</span>
+                            }
+                        </div>
+                    </div>
+                    <button type="button" class="btn-ver-detalle" (click)="verDetalle(emp)">
+                        Ver detalle<span class="visually-hidden"> de {{ emp.displayName }}</span>
+                        <span class="clt clt-chevron-right" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </article>
+        }
+
+        @if (!isLoading() && filteredRequests().length === 0) {
+        <div class="empty-state">
+            <span>No hay solicitudes pendientes</span>
+        </div>
+        }
+    </div>
+
+    <nav class="pagination-wrap" aria-label="Paginación de solicitudes">
+        <button type="button" class="page-btn" (click)="prevPage()" [disabled]="currentPage() <= 1" aria-label="Página anterior">
+            <span class="clt clt-chevron-left" aria-hidden="true"></span>
+        </button>
+        @for (p of pageNumbers(); track $index) {
+            @if (p === 'ellipsis') {
+                <span class="page-dots" aria-hidden="true">…</span>
+            } @else {
+                <button type="button" class="page-num" [class.active]="currentPage() === p"
+                    [attr.aria-current]="currentPage() === p ? 'page' : null" (click)="goToPage(p)">
+                    {{ p }}
+                </button>
+            }
+        }
+        <button type="button" class="page-btn" (click)="nextPage()" [disabled]="currentPage() >= totalPages()" aria-label="Página siguiente">
+            <span class="clt clt-chevron-right" aria-hidden="true"></span>
+        </button>
+    </nav>
+</div>

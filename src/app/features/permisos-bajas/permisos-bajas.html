@@ -1,0 +1,182 @@
+<div class="page-container">
+    @if (saving() || removing()) {
+        <app-loading-spinner [overlay]="true" [message]="saving() ? 'Guardando...' : 'Quitando acceso...'"></app-loading-spinner>
+    }
+
+    <div class="section-bar">
+        <h2 class="section-title">Permisos del portal</h2>
+    </div>
+
+    <section class="form-card">
+        <h3 class="card-title">Dar acceso al portal</h3>
+        <ol class="steps">
+            <li><span class="step-num">1</span> Escribe el número del colaborador.</li>
+            <li><span class="step-num">2</span> Confirma que es la persona correcta.</li>
+            <li><span class="step-num">3</span> Elige su rol.</li>
+        </ol>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="perm-numero">Número del colaborador</label>
+                <input pInputText id="perm-numero" type="text" inputmode="numeric" class="text-input"
+                    [(ngModel)]="employeeNumber" (ngModelChange)="onNumberChange($event)"
+                    placeholder="Número de empleado" maxlength="50" autocomplete="off"
+                    aria-describedby="perm-colaborador" />
+            </div>
+
+            <div class="field worker-field" id="perm-colaborador" aria-live="polite">
+                <span class="field-label-text">Colaborador</span>
+                @switch (lookup().status) {
+                    @case ('loading') {
+                        <p class="worker-state">Buscando en Oracle...</p>
+                    }
+                    @case ('found') {
+                        <div class="worker-card">
+                            <strong class="worker-name">{{ foundWorker()?.nombre || '—' }}</strong>
+                            @if (foundWorker()?.puesto) { <span class="worker-meta">{{ foundWorker()?.puesto }}</span> }
+                            @if (foundWorker()?.departamento) { <span class="worker-meta">{{ foundWorker()?.departamento }}</span> }
+                            @if (rolActual(); as actual) {
+                                <span class="worker-current">Rol actual: <strong>{{ rolLabel(actual) }}</strong></span>
+                            }
+                        </div>
+                    }
+                    @case ('not-found') {
+                        <p class="worker-state worker-state--error">Colaborador no encontrado.</p>
+                    }
+                    @case ('error') {
+                        <p class="worker-state worker-state--error">No se pudo consultar al colaborador.</p>
+                    }
+                    @default {
+                        <p class="worker-state">Escribe un número para buscarlo.</p>
+                    }
+                }
+            </div>
+        </div>
+
+        <fieldset class="rol-group">
+            <legend class="field-label-text">Rol</legend>
+            <p class="rol-hint">Cada colaborador tiene un solo rol. Administrador de personal ya incluye todo lo de Liquidaciones.</p>
+            <div class="rol-options">
+                @for (opt of rolOptions; track opt.value) {
+                    <label class="rol-option" [class.rol-option--selected]="rol === opt.value">
+                        <span class="rol-head">
+                            <input type="radio" name="perm-rol" [value]="opt.value" [(ngModel)]="rol" />
+                            <span class="rol-label">{{ opt.label }}</span>
+                            @if (opt.badge) { <span class="rol-badge">{{ opt.badge }}</span> }
+                        </span>
+                        <span class="rol-resumen">{{ opt.resumen }}</span>
+                        <span class="rol-includes-title">Incluye</span>
+                        <ul class="rol-includes">
+                            @for (item of opt.incluye; track item) {
+                                <li><span class="clt icon clt-check include-icon" aria-hidden="true"></span>{{ item }}</li>
+                            }
+                        </ul>
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        @if (foundWorker() && !validationMessage) {
+            <div class="save-summary" aria-live="polite">
+                @switch (accionGuardar) {
+                    @case ('cambio') {
+                        <p><strong>{{ foundWorker()?.nombre }}</strong> ({{ foundWorker()?.numEmpleado }}) cambiará de
+                            <strong>{{ rolLabel(rolActual() ?? '') }}</strong> a <strong>{{ rolLabel(rol) }}</strong>.</p>
+                    }
+                    @case ('sin-cambio') {
+                        <p><strong>{{ foundWorker()?.nombre }}</strong> ya tiene el rol <strong>{{ rolLabel(rol) }}</strong>. Elige otro rol para cambiarlo.</p>
+                    }
+                    @default {
+                        <p>Se dará el rol <strong>{{ rolLabel(rol) }}</strong> a
+                            <strong>{{ foundWorker()?.nombre }}</strong> ({{ foundWorker()?.numEmpleado }}).</p>
+                    }
+                }
+            </div>
+        }
+
+        <div class="form-actions">
+            @if (employeeNumber && validationMessage && lookup().status !== 'loading') {
+                <p class="form-error">{{ validationMessage }}</p>
+            }
+            <button type="button" class="btn-outline" (click)="limpiar()">Limpiar</button>
+            <button type="button" class="btn-primary" (click)="guardar()"
+                [disabled]="!!validationMessage || saving() || accionGuardar === 'sin-cambio'">
+                {{ textoBotonGuardar }}
+            </button>
+        </div>
+    </section>
+
+    <section class="list-card">
+        <div class="list-header">
+            <h3 class="card-title">Colaboradores con acceso</h3>
+            <button type="button" class="btn-outline" (click)="cargar()" [disabled]="loading()">Actualizar</button>
+        </div>
+
+        @if (loading()) {
+            <div class="list-loading">
+                <app-loading-spinner message="Consultando permisos..."></app-loading-spinner>
+            </div>
+        } @else {
+            <div class="table-wrap">
+                <table class="perm-table">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                           
+                            <th>Otorgado por</th>
+                            <th>Última actualización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (r of records(); track r.numEmpleado) {
+                            <tr>
+                                <td>{{ r.numEmpleado }}</td>
+                                <td class="cell-text">{{ r.nombrePersona || '—' }}</td>
+                                <td>
+                                    <span class="tag" [class.tag-admin]="r.rol === 'ADMIN_PERSONAL'" [class.tag-liq]="r.rol !== 'ADMIN_PERSONAL'">
+                                        {{ rolLabel(r.rol) }}
+                                    </span>
+                                </td>
+
+                                <td>{{ r.otorgadoPor || '—' }}</td>
+                                <td>{{ formatDate(r.updatedAt) }}</td>
+                                <td class="cell-actions">
+                                    @if (esPropio(r)) {
+                                        <span class="own-row">Tú</span>
+                                    } @else {
+                                        <button type="button" class="btn-link" (click)="editar(r)">Editar</button>
+                                        <button type="button" class="btn-link btn-danger" (click)="pedirQuitar(r)">Quitar</button>
+                                    }
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td class="empty-state" colspan="7">Ningún colaborador tiene acceso por ahora.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <app-popup title="Quitar acceso" [visible]="!!toRemove()" (visibleChange)="!$event && cancelarQuitar()"
+        saveLabel="Quitar" saveVariant="danger" (save)="confirmarQuitar()" (cancel)="cancelarQuitar()" [saveDisabled]="removing()"
+        [width]="'420px'" appendTo="body">
+        @if (toRemove()?.rol === 'ADMIN_PERSONAL') {
+            <p class="popup-text">
+                ¿Quitar el rol de <strong>administrador de personal</strong> a
+                <strong>{{ toRemove()?.nombrePersona || toRemove()?.numEmpleado }}</strong>?
+                Perderá el acceso a reportes, lineamientos, permisos y funcionalidades del portal.
+            </p>
+        } @else {
+            <p class="popup-text">
+                ¿Quitar el acceso al reporte de bajas a
+                <strong>{{ toRemove()?.nombrePersona || toRemove()?.numEmpleado }}</strong>?
+            </p>
+        }
+    </app-popup>
+</div>

@@ -1,0 +1,186 @@
+@use '../../shared/styles/design-system' as ds;
+
+.page-container {
+  @include ds.page-container;
+  position: relative;
+}
+
+.section-bar {
+  @include ds.section-bar;
+}
+
+.list-card {
+  @include ds.card;
+}
+
+.card-title {
+  @include ds.card-title;
+}
+
+.help {
+  @include ds.help-text;
+  margin: 0;
+}
+
+.btn-outline {
+  @include ds.btn-outline;
+}
+
+.list-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.list-loading {
+  position: relative;
+  min-height: 140px;
+}
+
+.flag-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid ds.$border;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  @media (max-width: 47.99em) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.flag-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.flag-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.flag-title {
+  font-weight: 600;
+  color: ds.$text-strong;
+}
+
+.flag-detail {
+  margin: 0;
+  font-size: 0.875rem;
+  color: ds.$text;
+}
+
+.flag-audit {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: ds.$text-muted;
+}
+
+.tag-on {
+  @include ds.tag-variant(success);
+}
+
+.tag-off {
+  @include ds.tag-variant(neutral);
+}
+
+// ── Interruptor accesible (button role="switch") ──
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  border-radius: ds.$radius;
+  cursor: pointer;
+  font: inherit;
+  color: ds.$text;
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+.switch-track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: ds.$radius-pill;
+  background: ds.$border-strong;
+  transition: background-color ds.$duration;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: ds.$surface;
+  box-shadow: ds.$shadow;
+  transition: transform ds.$duration;
+}
+
+.switch--on {
+  .switch-track {
+    background: ds.$primary;
+  }
+
+  .switch-thumb {
+    transform: translateX(1.25rem);
+  }
+}
+
+.switch-text {
+  min-width: 5.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-thumb {
+    transition: none;
+  }
+}
+
+.empty-state {
+  @include ds.empty-state;
+}
+
+.popup-text {
+  margin: 0.5rem 0;
+  color: ds.$text-strong;
+
+  &--muted {
+    color: ds.$text;
+    font-size: 0.875rem;
+  }
+}

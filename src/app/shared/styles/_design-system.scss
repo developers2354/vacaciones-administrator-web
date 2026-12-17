@@ -1,0 +1,647 @@
+// ═════════════════════════════════════════════════════════════════════════════
+// Sistema de diseño del portal de vacaciones
+//
+// Fuente única: tokens Coltrane (styles/vendors/coltrane/coltrane-tokens.scss)
+// → tokens semánticos `--app-*` (styles/app-tokens.scss) → estas variables y
+// mixins. No uses colores hex en los componentes: usa `ds.$*` o `var(--app-*)`.
+//
+// Uso en un componente:   @use '../../shared/styles/design-system' as ds;
+//                          .page-container { @include ds.page-container; }
+// ═════════════════════════════════════════════════════════════════════════════
+
+// ── Paleta (alias de los tokens CSS; se pueden usar en cualquier propiedad) ──
+$primary: var(--app-accent);            // azul Coppel #1C42E8: acciones, enlaces, activo
+$primary-hover: var(--app-accent-hover);
+$primary-table: var(--app-accent);
+$primary-soft: var(--app-accent-soft);  // fondos de selección / hover suave
+$brand: var(--app-brand);               // amarillo Coppel #F0D224: solo acento de marca
+$brand-soft: var(--app-brand-soft);
+
+// Compatibilidad: el amarillo deja de ser el color de botón principal.
+$accent: var(--app-brand);
+$accent-hover: var(--app-brand);
+$accent-soft: var(--app-brand-soft);
+
+$page-bg: var(--app-page-bg);
+$surface: var(--app-surface);
+$surface-subtle: var(--app-surface-subtle);
+$surface-hover: var(--app-surface-hover);
+$border: var(--app-border);
+$border-strong: var(--app-border-strong);
+$row-zebra: var(--app-surface-subtle);
+
+$text-strong: var(--app-text);          // valores / datos / títulos
+$text: var(--app-text-body);            // labels y texto corrido
+$text-muted: var(--app-text-muted);     // subtítulos, ayudas
+$text-placeholder: var(--app-text-placeholder);
+
+$success: var(--app-success-fg);
+$warning: var(--app-warning-fg);
+$danger: var(--app-danger-fg);
+$info: var(--app-info-fg);
+$neutral-bg: var(--app-neutral-bg);
+
+$radius: var(--app-radius-control);
+$radius-card: var(--app-radius-card);
+$radius-pill: var(--app-radius-pill);
+$shadow: var(--app-shadow-1);
+$shadow-raised: var(--app-shadow-2);
+$shadow-overlay: var(--app-shadow-3);
+$duration: var(--app-duration-fast);
+
+// ── Utilidades ───────────────────────────────────────────────────────────────
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@mixin tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Layout ───────────────────────────────────────────────────────────────────
+@mixin page-container {
+  padding: clamp(0.75rem, 3vw, 1.5rem) clamp(0.75rem, 4vw, 2rem);
+  background-color: $page-bg;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+// Encabezado de pantalla "Marca Coppel": barra navy con subrayado amarillo.
+@mixin section-bar {
+  position: relative;
+  background-color: var(--app-header-bg);
+  color: var(--app-on-header);
+  padding: 1rem clamp(1rem, 3vw, 1.5rem) calc(1rem + 3px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: $radius-card;
+  box-shadow: $shadow-raised;
+  // Sin overflow: hidden — los paneles de filtro se despliegan desde la barra.
+
+  // Subrayado de marca (borde real: visible también en alto contraste)
+  border-block-end: 3px solid $brand;
+
+  .section-title {
+    margin: 0;
+    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+    color: var(--app-on-header);
+  }
+}
+
+// Cabecera navy para cards (título blanco).
+@mixin card-header-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  background: var(--app-header-bg);
+  color: var(--app-on-header);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+// Chip amarillo Coppel suave (vigencias, versiones, metadatos de marca).
+@mixin brand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: $radius-pill;
+  background: var(--app-brand-chip-bg);
+  color: var(--app-brand-chip-fg);
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  @include tabular-nums;
+
+  &::before {
+    content: '';
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+// Tarjeta de indicador: cabecera navy + cifra grande + pie con chip.
+// Estructura: <li|article class="x"> <header/> <p class="value"><strong/> unidad</p> <footer/> </...>
+@mixin stat-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  overflow: hidden;
+  box-shadow: $shadow;
+  container-type: inline-size;
+
+  > header {
+    padding: 0.625rem 1rem;
+    background: var(--app-header-bg);
+    color: var(--app-on-header);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  > p {
+    margin: 0;
+    padding: 1rem 1rem 0.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    color: $text-muted;
+    font-size: 0.9375rem;
+
+    strong {
+      color: $text-strong;
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      @include tabular-nums;
+    }
+  }
+
+  > footer {
+    padding: 0.5rem 1rem 0.875rem;
+    font-size: var(--app-fs-sm);
+    color: $text-muted;
+  }
+}
+
+@mixin card {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  padding: 1.25rem 1.5rem;
+  box-shadow: $shadow;
+}
+
+@mixin card-title {
+  margin: 0 0 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: $text-strong;
+}
+
+// ── Formularios ──────────────────────────────────────────────────────────────
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+@mixin field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $text-strong;
+}
+
+// Input de texto nativo.
+@mixin input {
+  inline-size: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: $text-strong;
+  background: $surface;
+  border: 1px solid $border-strong;
+  border-radius: $radius;
+  transition: border-color $duration ease-out, box-shadow $duration ease-out;
+
+  &::placeholder { color: $text-placeholder; }
+  &:hover:not(:disabled) { border-color: $text-muted; }
+  &:focus-visible {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px var(--app-accent-muted);
+  }
+  &:disabled { background: $surface-subtle; color: $text-muted; }
+}
+
+// p-select de PrimeNG. Usar dentro de :host ::ng-deep.
+@mixin select {
+  width: 100%;
+
+  &.p-select,
+  .p-select {
+    width: 100%;
+    border-radius: $radius;
+    border: 1px solid $border-strong;
+    background: $surface;
+    transition: border-color $duration ease-out, box-shadow $duration ease-out;
+
+    &:not(.p-disabled):hover { border-color: $text-muted; }
+    &.p-focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px var(--app-accent-muted);
+    }
+  }
+
+  .p-select-label {
+    padding: 0.625rem 0.875rem;
+    color: $text-strong;
+    font-size: 0.9375rem;
+
+    &.p-placeholder { color: $text-placeholder; }
+  }
+
+  .p-select-dropdown-icon,
+  .p-select-dropdown { color: $text-muted; }
+
+  &.p-disabled { background: $surface-subtle; opacity: 0.8; }
+}
+
+// ── Botones ──────────────────────────────────────────────────────────────────
+@mixin _btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: $radius;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color $duration ease-out, border-color $duration ease-out,
+    color $duration ease-out, box-shadow $duration ease-out, scale $duration ease-out;
+
+  &:active:not(:disabled) { scale: 0.98; }
+  &:disabled { cursor: not-allowed; }
+  @include focus-ring;
+}
+
+// Principal: azul de acción (Guardar, Agendar, Generar, Continuar). Navy queda para estructura.
+@mixin btn-primary {
+  @include _btn-base;
+  background-color: $primary;
+  color: var(--app-on-accent);
+  border: 1px solid $primary;
+
+  &:hover:not(:disabled) {
+    background-color: $primary-hover;
+    border-color: $primary-hover;
+    box-shadow: $shadow-raised;
+  }
+
+  &:disabled {
+    background: $neutral-bg;
+    border-color: $neutral-bg;
+    color: $text-muted;
+  }
+}
+
+// Secundario: contorno neutro (Cancelar, Limpiar, Ver detalle).
+@mixin btn-secondary {
+  @include _btn-base;
+  background: $surface;
+  color: $text-strong;
+  border: 1px solid $border-strong;
+
+  &:hover:not(:disabled) {
+    background: $surface-hover;
+    border-color: $text-muted;
+  }
+
+  &:disabled { color: $text-muted; border-color: $border; }
+}
+
+// Compatibilidad con el nombre anterior.
+@mixin btn-outline {
+  @include btn-secondary;
+}
+
+// Terciario: solo texto (acciones de bajo peso).
+@mixin btn-ghost {
+  @include _btn-base;
+  background: transparent;
+  color: $primary;
+  border: 1px solid transparent;
+  padding-inline: 0.75rem;
+
+  &:hover:not(:disabled) { background: $primary-soft; }
+  &:disabled { color: $text-muted; }
+}
+
+// Acción en la barra navy de sección (Descargar CSV / Exportar Excel).
+@mixin btn-bar {
+  @include _btn-base;
+  min-block-size: 2.25rem;
+  padding: 0.375rem 1rem;
+  font-size: 0.875rem;
+  background: transparent;
+  color: var(--app-on-header);
+  border: 1px solid rgb(255 255 255 / 0.6);
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.12);
+    border-color: var(--app-on-header);
+  }
+
+  &:focus-visible { outline-color: $brand; }
+  &:disabled { opacity: 0.55; }
+}
+
+// Botón de icono (cerrar, acciones de fila).
+@mixin btn-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  transition: background-color $duration ease-out, color $duration ease-out;
+
+  &:hover:not(:disabled) { background: $surface-hover; color: $text-strong; }
+  @include focus-ring;
+}
+
+// ── Tablas ───────────────────────────────────────────────────────────────────
+// Contenedor con scroll accesible (usar con tabindex="0" role="region" aria-label).
+@mixin table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid $border;
+  border-radius: $radius-card;
+  background: $surface;
+  container-type: inline-size;
+  @include focus-ring;
+}
+
+// Encabezado sobrio fijo, filas con separador y hover.
+@mixin table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  @include tabular-nums;
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: $surface-subtle;
+    color: $text;
+    font-size: var(--app-fs-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: start;
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid $border;
+  }
+
+  tbody tr {
+    td {
+      padding: 0.75rem 1rem;
+      color: $text-strong;
+      text-align: start;
+      vertical-align: middle;
+      background-color: $surface;
+      transition: background-color $duration ease-out;
+    }
+
+    &:not(:last-child) td { border-bottom: 1px solid $border; }
+    &:hover td { background-color: $surface-hover; }
+  }
+}
+
+// Columna numérica: alineada a la derecha (encabezado y dato) para comparar cifras.
+@mixin num-cell {
+  text-align: end;
+  @include tabular-nums;
+}
+
+// ── Tags de estatus ──────────────────────────────────────────────────────────
+@mixin _tag-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: $radius-pill;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  // Punto indicador (forma además del color)
+  &::before {
+    content: '';
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+}
+
+// Tag con colores explícitos (compatibilidad).
+@mixin tag($bg, $color: $text-strong) {
+  @include _tag-base;
+  background-color: $bg;
+  color: $color;
+}
+
+// Tag semántico: success | warning | danger | info | neutral | pending | brand
+@mixin tag-variant($variant) {
+  @include _tag-base;
+  @if $variant == brand {
+    background-color: $brand-soft;
+    color: var(--app-on-brand);
+  } @else {
+    background-color: var(--app-#{$variant}-bg);
+    color: var(--app-#{$variant}-fg);
+  }
+}
+
+// ── Diálogo de PrimeNG (p-dialog). Usar dentro de ::ng-deep con styleClass ──
+@mixin modal {
+  border-radius: $radius-card;
+  overflow: hidden;
+  border: 1px solid $border;
+  box-shadow: $shadow-overlay;
+  background: $surface;
+
+  // Cabecera navy + subrayado amarillo (igual que el estilo global de .p-dialog)
+  .p-dialog-header {
+    background: var(--app-header-bg);
+    color: var(--app-on-header);
+    padding: 1rem 1.5rem;
+    border-bottom: 3px solid $brand;
+  }
+
+  .p-dialog-content {
+    background: $surface;
+    color: $text;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .p-dialog-footer {
+    background: $surface;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid $border;
+  }
+}
+
+// ── Paginación ───────────────────────────────────────────────────────────────
+// Estructura: .pagination > button.page-btn (anterior/siguiente) + button.page-num
+@mixin pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+
+  .page-btn,
+  .page-num {
+    min-inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    background: transparent;
+    color: $text;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    @include tabular-nums;
+    transition: background-color $duration ease-out, color $duration ease-out;
+
+    &:hover:not(:disabled):not(.active) { background: $surface-hover; color: $text-strong; }
+    &:disabled { color: $text-placeholder; cursor: not-allowed; }
+    @include focus-ring;
+  }
+
+  .page-btn { border-color: $border; background: $surface; }
+
+  .page-num.active {
+    background: $primary;
+    border-color: $primary;
+    color: var(--app-on-accent);
+    font-weight: 600;
+  }
+}
+
+// ── Textos auxiliares ────────────────────────────────────────────────────────
+@mixin help-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $text-muted;
+}
+
+@mixin empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: $text-muted;
+  font-size: 0.9375rem;
+}
+
+// ── Piezas compartidas ───────────────────────────────────────────────────────
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Disparador del panel de filtros con apariencia de campo; vive sobre la barra navy.
+@mixin search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: clamp(12rem, 30vw, 18rem);
+  min-block-size: 2.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  background: $surface;
+  color: $text-muted;
+  font-size: var(--app-fs-body);
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow $duration ease-out;
+
+  .clt-search { color: $text-muted; font-size: 1rem; }
+
+  // Número de criterios aplicados (forma + texto, no solo color)
+  .search-count {
+    margin-inline-start: auto;
+    min-inline-size: 1.5rem;
+    padding: 0 0.4rem;
+    border-radius: $radius-pill;
+    background: $primary;
+    color: var(--app-on-accent);
+    font-size: var(--app-fs-sm);
+    font-weight: 600;
+    text-align: center;
+    @include tabular-nums;
+  }
+
+  &[aria-expanded='true'] { box-shadow: 0 0 0 3px var(--app-on-header); }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-on-header);
+    outline-offset: 2px;
+  }
+}
+
+// Capa transparente detrás de un panel flotante (cierra al hacer clic fuera).
+@mixin filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: transparent;
+}
+
+// Avatar circular con iniciales de respaldo: s 2.5rem · m 3rem · l 5rem.
+@mixin avatar($size: m) {
+  $px: 3rem;
+  @if $size == s { $px: 2.5rem; } @else if $size == l { $px: 5rem; }
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: $px;
+  block-size: $px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: $primary-soft;
+  color: $primary;
+  font-weight: 600;
+  font-size: var(--app-fs-md);
+  @if $size == l { font-size: 1.5rem; }
+
+  img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+}

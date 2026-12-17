@@ -1,0 +1,157 @@
+<div class="page-container">
+    @if (exporting()) {
+        <app-loading-spinner [overlay]="true" message="Generando archivo..."></app-loading-spinner>
+    }
+
+    <div class="section-bar">
+        <h2 class="section-title">{{ title }}</h2>
+        <div class="export-actions">
+            <button type="button" class="btn-bar" (click)="exportar('csv')"
+                [disabled]="!!validationMessage || exporting()">
+                <span class="clt clt-download" aria-hidden="true"></span> Exportar CSV
+            </button>
+            <button type="button" class="btn-bar" (click)="exportar('xlsx')"
+                [disabled]="!!validationMessage || exporting()">
+                <span class="clt clt-download-2" aria-hidden="true"></span> Exportar Excel
+            </button>
+        </div>
+    </div>
+
+    <section class="filters-card">
+        <h3 class="filters-title">Filtros de consulta</h3>
+
+        <div class="filters-grid">
+            @if (isGeneral) {
+                <div class="filter-group">
+                    <label for="reportes-fecha">Fecha de corte</label>
+                    <p-datepicker inputId="reportes-fecha" [(ngModel)]="cutDate" (ngModelChange)="onFiltersChange()"
+                        dateFormat="dd/mm/yy" [maxDate]="today" [showIcon]="true" appendTo="body"
+                        styleClass="reportes-datepicker" />
+                </div>
+
+                <div class="filter-group">
+                    <label for="reportes-empresa">Empresa ({{ companies().length }})</label>
+                    <p-select inputId="reportes-empresa" [options]="companies()" [(ngModel)]="companyId"
+                        (ngModelChange)="onCompanyChange()" optionLabel="name" optionValue="id"
+                        [filter]="true" filterBy="name" [showClear]="true" [loading]="loadingCompanies()"
+                        placeholder="Todas" appendTo="body" styleClass="reportes-select">
+                    </p-select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="reportes-direccion">Dirección ({{ directions().length }})</label>
+                    <p-select inputId="reportes-direccion" [options]="directions()" [(ngModel)]="directionId"
+                        (ngModelChange)="onDirectionChange()" optionLabel="name" optionValue="id"
+                        [filter]="true" filterBy="name" [showClear]="true" [loading]="loadingDirections()"
+                        [disabled]="!companyId" [virtualScroll]="true" [virtualScrollItemSize]="38"
+                        placeholder="Todas" appendTo="body" styleClass="reportes-select">
+                    </p-select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="reportes-departamento">Departamento ({{ departments().length }})</label>
+                    <p-select inputId="reportes-departamento" [options]="departments()" [(ngModel)]="departmentId"
+                        (ngModelChange)="onFiltersChange()" optionLabel="name" optionValue="id"
+                        [filter]="true" filterBy="name" [showClear]="true" [loading]="loadingDepartments()"
+                        [disabled]="!directionId" [virtualScroll]="true" [virtualScrollItemSize]="38"
+                        placeholder="Todos" appendTo="body" styleClass="reportes-select">
+                    </p-select>
+                </div>
+            } @else {
+                <div class="filter-group">
+                    <label for="bajas-numero">Número del colaborador</label>
+                    <input pInputText id="bajas-numero" type="text" inputmode="numeric" class="reportes-input"
+                        [(ngModel)]="employeeNumber" (ngModelChange)="onFiltersChange()"
+                        [disabled]="!!startDate || !!endDate" placeholder="Número de empleado" />
+                </div>
+
+                <div class="filter-group">
+                    <label for="bajas-inicio">Fecha inicial de baja</label>
+                    <p-datepicker inputId="bajas-inicio" [(ngModel)]="startDate" (ngModelChange)="onFiltersChange()"
+                        dateFormat="dd/mm/yy" [maxDate]="today" [showIcon]="true" [showClear]="true" appendTo="body"
+                        [disabled]="!!employeeNumber.trim()" styleClass="reportes-datepicker" />
+                </div>
+
+                <div class="filter-group">
+                    <label for="bajas-fin">Fecha final de baja</label>
+                    <p-datepicker inputId="bajas-fin" [(ngModel)]="endDate" (ngModelChange)="onFiltersChange()"
+                        dateFormat="dd/mm/yy" [maxDate]="today" [showIcon]="true" [showClear]="true" appendTo="body"
+                        [disabled]="!!employeeNumber.trim()" styleClass="reportes-datepicker" />
+                </div>
+            }
+        </div>
+
+        <div class="filters-actions">
+            @if (validationMessage) {
+                <p class="filters-error">{{ validationMessage }}</p>
+            }
+            <button type="button" class="btn-outline" (click)="limpiar()">Limpiar</button>
+            <button type="button" class="btn-primary" (click)="consultar(0)"
+                [disabled]="!!validationMessage || searching()">
+                {{ searching() ? 'Consultando...' : 'Consultar' }}
+            </button>
+        </div>
+
+        @if (isGeneral && !companyId) {
+            <p class="filters-note">La consulta incluirá todas las empresas de Grupo Coppel.</p>
+        }
+    </section>
+
+    <section class="results-card">
+        @if (searching()) {
+            <div class="results-loading">
+                <app-loading-spinner message="Consultando reporte..."></app-loading-spinner>
+            </div>
+        } @else if (page(); as result) {
+            <div class="results-header">
+                <h3 class="filters-title" id="reportes-resultados-title">Resultados</h3>
+                <div class="results-tools">
+                    <span class="results-range">
+                        Registros {{ result.rows.length ? pageIndex() * result.limit + 1 : 0 }}
+                        – {{ pageIndex() * result.limit + result.rows.length }}
+                    </span>
+                    <button type="button" class="btn-density" [attr.aria-pressed]="compacta()"
+                        (click)="compacta.set(!compacta())">Vista compacta</button>
+                </div>
+            </div>
+
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="reportes-resultados-title">
+                <table class="report-table" [class.report-table--compact]="compacta()">
+                    <thead>
+                        <tr>
+                            @for (col of columns; track col.key) {
+                                <th scope="col" [class.cell-num]="col.numeric">{{ col.label }}</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of result.rows; track $index) {
+                            <tr>
+                                @for (col of columns; track col.key) {
+                                    <td [class.cell-text]="!col.numeric" [class.cell-num]="col.numeric"
+                                        [attr.data-label]="col.label">{{ row[col.key] }}</td>
+                                }
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td class="empty-state" [attr.colspan]="columns.length">
+                                    Sin registros para los filtros seleccionados.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button type="button" class="btn-outline" (click)="consultar(pageIndex() - 1)"
+                    [disabled]="pageIndex() === 0 || searching()">Anterior</button>
+                <span class="pagination-label" aria-live="polite">Página {{ pageIndex() + 1 }}</span>
+                <button type="button" class="btn-outline" (click)="consultar(pageIndex() + 1)"
+                    [disabled]="!result.hasMore || searching()">Siguiente</button>
+            </div>
+        } @else {
+            <p class="empty-state">Selecciona los filtros y pulsa Consultar para ver los resultados.</p>
+        }
+    </section>
+</div>

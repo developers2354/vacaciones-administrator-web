@@ -1,0 +1,32 @@
+// Calendario compartido (app-calendar). Colores, tamaños y estados vienen del
+// preset de PrimeNG (core/theme/app-preset.ts) y de styles/primeng-overrides.scss;
+// aquí solo se define el layout a ancho completo y los días bloqueados.
+
+:host {
+    display: block;
+    inline-size: 100%;
+}
+
+.app-calendar-wrap {
+    display: block;
+    inline-size: 100%;
+
+    &.calendar-lock-navigation {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+}
+
+:host ::ng-deep .app-calendar {
+    display: block;
+    inline-size: 100%;
+
+    .p-datepicker,
+    .p-datepicker-panel {
+        inline-size: 100%;
+    }
+
+    .p-datepicker-calendar {
+        inline-size: 100%;
+    }
+}

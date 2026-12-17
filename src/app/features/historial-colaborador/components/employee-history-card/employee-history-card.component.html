@@ -1,0 +1,42 @@
+@if (record) {
+  <article class="history-card">
+    <div class="card-body">
+      <div class="history-card__header">
+        <div class="history-card__employee">
+          @if (record.profileImageUrl) {
+            <img [src]="record.profileImageUrl" [alt]="record.employeeName" class="history-card__avatar" />
+          } @else {
+            <div class="history-card__initials" aria-hidden="true">{{ record.initials }}</div>
+          }
+          <div class="history-card__employee-info">
+            <span class="history-card__name">{{ record.employeeName }}</span>
+            <span class="history-card__id">{{ record.employeeId }}</span>
+            <span class="history-card__role">{{ record.employeeCategory === 'Directivos' ? 'Directivo' : 'Colaborador' }}</span>
+          </div>
+        </div>
+        <button type="button" class="history-card__ver-mas" (click)="onVerMas()">
+          Ver más<span class="visually-hidden"> de {{ record.employeeName }}</span>
+          <span class="clt clt-chevron-right" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="history-card__prima">
+        <div class="history-card__prima-row">
+          <span class="history-card__prima-label">Fecha de pago prima vacacional</span>
+          <div class="value-with-tag">
+            <span class="history-card__prima-date">{{ record.fechaPagoPrima }}</span>
+            @if (record.primaStatus === 'pendiente') {
+              <span class="tag tag--warning">Pendiente</span>
+            } @else if (record.primaStatus === 'proceso') {
+              <span class="tag tag--info">En proceso</span>
+            } @else if (record.primaStatus === 'pagado') {
+              <span class="tag tag--success">Pagado</span>
+            } @else if (record.primaStatus === 'anio-cero') {
+              <span class="tag tag--neutral">Año 0</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+}

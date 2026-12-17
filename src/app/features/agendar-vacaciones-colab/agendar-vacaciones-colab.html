@@ -1,0 +1,100 @@
+<div class="page-container">
+    <div class="section-bar">
+        <h2 class="section-title">Vacaciones agendadas</h2>
+        <!-- RF28: acceso directo a la solicitud de vacaciones -->
+        <a class="btn-bar" routerLink="/home/agendar">
+            <span class="clt clt-calendar" aria-hidden="true"></span> Agendar vacaciones
+        </a>
+    </div>
+
+    @if (isLoading()) {
+    <app-loading-spinner [overlay]="true" message="Cargando vacaciones..."></app-loading-spinner>
+    }
+
+    @if (!isLoading() && requests().length === 0) {
+    <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true"><span class="clt clt-calendar-disable"></span></span>
+        <p class="empty-state__text">No cuentas con fechas de vacaciones agendadas</p>
+        <a class="btn-primary" routerLink="/home/agendar">Agendar vacaciones</a>
+    </div>
+    } @else {
+    <section class="table-card" aria-labelledby="agendadas-title">
+        <header class="table-card__head">
+            <h3 id="agendadas-title">Mis solicitudes</h3>
+            <span class="table-card__meta">{{ requests().length }} {{ requests().length === 1 ? 'registro' : 'registros' }}</span>
+        </header>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="agendadas-title">
+            <p-table [value]="pagedRequests()" styleClass="agendadas-table">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th scope="col">Fechas solicitadas</th>
+                        <th scope="col" class="cell-num">Días</th>
+                        <th scope="col">Estatus</th>
+                        <th scope="col" class="cell-action">Reagendar</th>
+                        <th scope="col" class="cell-action">Cancelar</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-request>
+                    <tr>
+                        <td class="cell-dates">
+                            {{ request.fec_ini | date:'dd/MM/yyyy':'UTC' }}
+                            @if (request.fec_fin !== request.fec_ini) {
+                            <span class="arrow" aria-hidden="true">→</span>
+                            <span class="visually-hidden">al</span>
+                            {{ request.fec_fin | date:'dd/MM/yyyy':'UTC' }}
+                            }
+                        </td>
+                        <td class="cell-num">{{ request.num_dias }}</td>
+                        <td>
+                            <app-estatus-tag [estatus]="request.nom_estatus" />
+                        </td>
+                        <td class="cell-action">
+                            <button type="button" class="btn-icon"
+                                [attr.aria-disabled]="isDatePast(request.fec_ini) || !isAccionable(request.nom_estatus) ? 'true' : null"
+                                [attr.aria-label]="'Reagendar vacaciones del ' + (request.fec_ini | date:'dd/MM/yyyy':'UTC')"
+                                [pTooltip]="isDatePast(request.fec_ini) ? 'No se pueden eliminar o modificar días agendados, de fechas anteriores al día de hoy' : (!isAccionable(request.nom_estatus) ? 'Solo puedes reagendar fechas pendientes' : 'Reagendar vacaciones')"
+                                tooltipPosition="top" (click)="openReagendarModal(request)">
+                                <span class="clt clt-calendar" aria-hidden="true"></span>
+                            </button>
+                        </td>
+                        <td class="cell-action">
+                            <button type="button" class="btn-icon btn-icon--danger"
+                                [attr.aria-disabled]="isDatePast(request.fec_ini) || !isAccionable(request.nom_estatus) ? 'true' : null"
+                                [attr.aria-label]="'Cancelar vacaciones del ' + (request.fec_ini | date:'dd/MM/yyyy':'UTC')"
+                                [pTooltip]="isDatePast(request.fec_ini) ? 'No se pueden eliminar o modificar días agendados, de fechas anteriores al día de hoy' : (!isAccionable(request.nom_estatus) ? 'Solo puedes eliminar fechas pendientes' : 'Eliminar registro')"
+                                tooltipPosition="top" (click)="deleteRequest(request)">
+                                <span class="clt clt-cancel" aria-hidden="true"></span>
+                            </button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </section>
+
+    @if (totalPages() > 1) {
+    <nav class="pagination-wrap" aria-label="Paginación de vacaciones agendadas">
+        <button type="button" class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)"
+            aria-label="Página anterior">
+            <span class="clt clt-chevron-left" aria-hidden="true"></span>
+        </button>
+        @for (num of pageNumbers(); track $index) {
+        @if (num === 'ellipsis') {
+        <span class="page-dots">...</span>
+        } @else {
+        <button type="button" class="page-num" [class.active]="num === currentPage()"
+            [attr.aria-current]="num === currentPage() ? 'page' : null" (click)="goToPage(+num)">
+            {{ num }}
+        </button>
+        }
+        }
+        <button type="button" class="page-btn" [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)" aria-label="Página siguiente">
+            <span class="clt clt-chevron-right" aria-hidden="true"></span>
+        </button>
+    </nav>
+    }
+    }
+
+    <p-confirmDialog></p-confirmDialog>
+</div>

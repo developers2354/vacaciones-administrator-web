@@ -1,0 +1,79 @@
+<div class="filter-panel">
+    <div class="filter-header">
+        <h3 class="filter-title">Filtrar solicitudes</h3>
+        <button type="button" class="filter-close-btn" aria-label="Cerrar filtros" (click)="filterClose.emit()">
+            <span class="clt clt-close" aria-hidden="true"></span>
+        </button>
+    </div>
+    @if (showTeams) {
+    <div class="filter-section">
+        <label class="filter-label">Departamento</label>
+        <p-select [options]="equiposOptions" [(ngModel)]="filterEquipos" optionLabel="label" optionValue="value"
+            styleClass="filter-select" appendTo="body" />
+    </div>
+    }
+    @if (showEmployeeName) {
+    <div class="filter-section">
+        <label class="filter-label">Nombre del colaborador</label>
+        <p-autocomplete
+            [(ngModel)]="selectedNombreObj"
+            [suggestions]="nombreSuggestions"
+            (completeMethod)="onNombreComplete($event)"
+            (onSelect)="onNombreSelect($event)"
+            optionLabel="nombre"
+            placeholder="Buscar por nombre..."
+            [dropdown]="false"
+            styleClass="filter-autocomplete"
+            inputStyleClass="filter-autocomplete-input">
+            <ng-template let-item pTemplate="item">
+                <span>{{ item.nombre }}</span>
+            </ng-template>
+        </p-autocomplete>
+    </div>
+    }
+    @if (showStatus) {
+    <div class="filter-section">
+        <label class="filter-label">Estatus</label>
+        <div class="filter-chips">
+            <label class="chip-option">
+                <input type="checkbox" [(ngModel)]="filterEstatusAprobados" />
+                <span class="chip-label">Aprobados</span>
+            </label>
+            <label class="chip-option">
+                <input type="checkbox" [(ngModel)]="filterEstatusCancelados" />
+                <span class="chip-label">Cancelados</span>
+            </label>
+            <label class="chip-option">
+                <input type="checkbox" [(ngModel)]="filterEstatusReagendados" />
+                <span class="chip-label">Reagendados</span>
+            </label>
+        </div>
+    </div>
+    }
+    @if (showOverlaps) {
+    <div class="filter-section filter-toggle">
+        <label class="filter-label">Mostrar empalmados</label>
+        <p-toggleSwitch [(ngModel)]="filterMostrarEmpalmados" />
+    </div>
+    }
+    @if (showCalendar) {
+    <div class="filter-section filter-calendar">
+        <label class="filter-label">Mes</label>
+        <p-datepicker
+            [(ngModel)]="filterMonthDate"
+            [view]="'month'"
+            [inline]="true"
+            [showButtonBar]="false"
+            (ngModelChange)="onMonthSelect()"
+            class="filter-datepicker">
+        </p-datepicker>
+        @if (filterMonthLabel) {
+        <span class="filter-month-label">{{ filterMonthLabel }}</span>
+        }
+    </div>
+    }
+    <div class="filter-actions">
+        <button type="button" class="btn-limpiar" (click)="clearFilters()">Limpiar</button>
+        <button type="button" class="btn-aplicar" (click)="applyFilters()">Aplicar filtros</button>
+    </div>
+</div>

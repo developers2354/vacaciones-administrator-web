@@ -1,0 +1,89 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('coltrane-icon-font/coltrane-icons.css');
+
+@import url('vendors/coltrane/coltrane-tokens.scss');
+@import url('vendors/coltrane/coltrane-fonts.scss');
+@import url('vendors/coltrane/coltrane-text-link.scss');
+@import url('vendors/coltrane/coltrane-button.scss');
+@import url('vendors/coltrane/coltrane-icon-button.scss');
+@import url('vendors/coltrane/coltrane-option.scss');
+@import url('vendors/coltrane/coltrane-input.scss');
+
+/* Tokens semánticos de la app (--app-*), construidos sobre Coltrane */
+@import url('app-tokens.scss');
+
+/* Complementos de marca para PrimeNG (calendario, leyendas, diálogos) */
+@import url('primeng-overrides.scss');
+
+@import url('templates/progress-bar.scss');
+@import url('templates/dashboard.scss');
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow-y: hidden;
+    overflow-wrap: break-word;
+    font-family: 'Poppins', sans-serif;
+    font-size: var(--font-size-body);
+    line-height: 1.5;
+    color: var(--app-text-body);
+    background-color: var(--app-page-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Los controles de formulario no heredan la fuente por defecto */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--app-border);
+}
+
+router-outlet + * {
+    height: 100%;
+}
+
+/* Anillo de foco visible y consistente para teclado (WCAG 2.4.7 / 1.4.11) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+}
+
+::selection {
+    background-color: var(--app-accent-muted);
+    color: var(--app-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+[class^="clt clt-"], [class*="clt clt-"] {
+    width: 24px;
+    height: 24px;
+}
+[class^="clt-"]:before, [class*="clt-"]:before {
+    font-size: 24px;
+}

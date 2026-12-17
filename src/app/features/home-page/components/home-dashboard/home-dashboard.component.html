@@ -1,0 +1,74 @@
+<article class="user-card">
+    <header class="card-header">
+        <div class="user-main-info">
+            <div class="avatar-large">
+                <img *ngIf="userPhoto()" [src]="userPhoto()" [alt]="userProfile()?.displayName">
+                <div *ngIf="!userPhoto()" class="initials-avatar" aria-hidden="true">
+                    {{ userInitials() }}
+                </div>
+            </div>
+            <div class="user-details">
+                <h2>{{ userProfile()?.name || 'Cargando...' }}</h2>
+                <p class="position"><span class="meta-label">Posición:</span> {{ userProfile()?.positionName }}</p>
+                <p class="position"><span class="meta-label">Puesto:</span> {{ userProfile()?.jobName }}</p>
+            </div>
+        </div>
+        <div class="colab-number">
+            <span class="meta-label">Nº de colaborador</span>
+            <span class="employee-id">{{ numEmpleadoSesion() || '---' }}</span>
+        </div>
+    </header>
+
+    <dl class="info-list">
+        <div class="info-row">
+            <dt>Correo electrónico</dt>
+            <dd>{{ userProfile()?.mail || '---' }}</dd>
+        </div>
+
+        <div class="info-row">
+            <dt>Departamento y centro</dt>
+            <dd>{{ (userProfile()?.department || '') + ' - ' + (userProfile()?.center || '') }}</dd>
+        </div>
+
+        <div class="info-row">
+            <dt>Empresa</dt>
+            <dd>{{ userProfile()?.company || '---' }}</dd>
+        </div>
+
+        <div class="info-row">
+            <dt>Fecha de ingreso</dt>
+            <dd class="num">{{ userProfile()?.hireDate || '---' }}</dd>
+        </div>
+
+        <div class="info-row">
+            <dt>Antigüedad</dt>
+            <dd class="num">{{ antiguedad() || '---' }}</dd>
+        </div>
+
+        <div class="info-row">
+            <dt>Nombre del jefe directo</dt>
+            <dd>{{ userProfile()?.managerName || '---' }}</dd>
+        </div>
+
+        <div class="info-row info-row--highlight">
+            <dt>Fecha de prima vacacional</dt>
+            <dd>
+                <div class="value-with-tag">
+                    <span class="num">{{ fechaPrimaVacacional() || '---' }}</span>
+                    <span *ngIf="primaStatus() === 'pendiente'" class="tag tag--warning">Pendiente</span>
+                    <span *ngIf="primaStatus() === 'proceso'" class="tag tag--info">En proceso</span>
+                    <span *ngIf="primaStatus() === 'pagado'" class="tag tag--success">Pagado</span>
+                    <span *ngIf="primaStatus() === 'anio-cero'" class="tag tag--neutral">Año 0</span>
+                </div>
+                <p class="help-text">La fecha de prima vacacional no se puede modificar.</p>
+            </dd>
+        </div>
+    </dl>
+
+    <footer class="card-footer">
+        <button type="button" class="btn-agendar" (click)="irAAgendarVacaciones()">
+            <span class="clt clt-calendar" aria-hidden="true"></span>
+            Agendar vacaciones
+        </button>
+    </footer>
+</article>

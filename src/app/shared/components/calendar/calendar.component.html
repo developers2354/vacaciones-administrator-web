@@ -1,0 +1,9 @@
+<div class="app-calendar-wrap" [class.calendar-lock-navigation]="lockNavigation">
+    <p-datepicker class="app-calendar" [(ngModel)]="value" [selectionMode]="selectionMode"
+        [inline]="true" [showWeek]="false" [numberOfMonths]="numberOfMonths" [fluid]="true"
+        [dateFormat]="dateFormat" [disabled]="disabled" [minDate]="minDate" [maxDate]="maxDate"
+        [disabledDates]="disabledDates"
+        (ngModelChange)="onValueChange($event)">
+        <ng-content></ng-content>
+    </p-datepicker>
+</div>

@@ -1,0 +1,288 @@
+@use '../../shared/styles/design-system' as ds;
+
+.page-container {
+    @include ds.page-container;
+    gap: 1rem;
+}
+
+// ── Encabezado ────────────────────────────────────────────────────────────────
+.section-bar {
+    @include ds.section-bar;
+
+    .section-title { margin: 0; }
+}
+
+.btn-reporte {
+    @include ds.btn-bar;
+    gap: 0.4rem;
+}
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+.indicators-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    container: kpis / inline-size;
+
+    @container kpis (inline-size < 48rem) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @container kpis (inline-size < 26rem) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.indicator-card {
+    @include ds.card;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    .indicator-label {
+        font-size: var(--app-fs-sm);
+        font-weight: 500;
+        color: ds.$text-muted;
+    }
+
+    .indicator-value {
+        font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+        font-weight: 700;
+        color: ds.$text-strong;
+        line-height: 1;
+        @include ds.tabular-nums;
+    }
+}
+
+.indicators-asof {
+    @include ds.help-text;
+    text-align: end;
+    margin-block-start: -0.5rem;
+}
+
+// ── Buscador (p-autocomplete) ─────────────────────────────────────────────────
+.search-bar {
+    ::ng-deep .estructura-ac {
+        display: block;
+        width: 100%;
+
+        input.p-autocomplete-input {
+            @include ds.input;
+            width: 100%;
+        }
+    }
+}
+
+.ac-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+}
+
+.ac-numero {
+    font-size: var(--app-fs-sm);
+    font-weight: 600;
+    color: ds.$text-muted;
+    @include ds.tabular-nums;
+    min-inline-size: 5rem;
+}
+
+.ac-nombre {
+    font-weight: 600;
+    color: ds.$text-strong;
+    flex: 1;
+}
+
+.ac-puesto {
+    font-size: 0.8125rem;
+    color: ds.$text-muted;
+    text-align: end;
+}
+
+// ── Chip de persona buscada ───────────────────────────────────────────────────
+.busqueda-chip {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 1rem;
+    background: ds.$primary-soft;
+    border: 1px solid ds.$primary;
+    border-radius: ds.$radius;
+    font-size: 0.875rem;
+
+    .chip-label { color: ds.$text; }
+
+    .chip-clear {
+        @include ds.btn-ghost;
+        font-size: 0.8125rem;
+        padding: 0.25rem 0.75rem;
+        min-block-size: auto;
+    }
+}
+
+// ── Árbol ─────────────────────────────────────────────────────────────────────
+.org-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.org-row {
+    @include ds.card;
+    padding: 0.85rem 1.25rem;
+    padding-inline-start: calc(var(--depth, 0) * 2rem + 1rem);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    border-inline-start: 3px solid transparent;
+    transition: box-shadow ds.$duration ease-out, border-inline-start-color ds.$duration;
+
+    &:hover { box-shadow: ds.$shadow-raised; }
+
+    &--root {
+        border-inline-start-color: ds.$primary;
+        background: ds.$surface-hover;
+    }
+}
+
+// ── Toggle ────────────────────────────────────────────────────────────────────
+.toggle-btn {
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    border-radius: 50%;
+    border: 2px solid ds.$primary;
+    background: ds.$surface;
+    color: ds.$primary;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background ds.$duration, color ds.$duration;
+    line-height: 1;
+    @include ds.focus-ring;
+
+    &:hover:not(:disabled) {
+        background: ds.$primary;
+        color: var(--app-on-accent);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    &--expanded {
+        background: ds.$primary;
+        color: var(--app-on-accent);
+    }
+}
+
+.toggle-spacer {
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    flex-shrink: 0;
+}
+
+// ── Avatar ────────────────────────────────────────────────────────────────────
+.node-avatar {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background: ds.$primary-soft;
+    color: ds.$primary;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+    text-transform: uppercase;
+
+    &--root {
+        background: ds.$primary;
+        color: var(--app-on-accent);
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+    }
+}
+
+// ── Info ──────────────────────────────────────────────────────────────────────
+.node-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.manager-badge {
+    display: inline-block;
+    font-size: var(--app-fs-sm);
+    font-weight: 600;
+    color: ds.$primary;
+
+    &--colaborador { color: ds.$text-muted; }
+}
+
+.node-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: ds.$text-strong;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.you-badge {
+    font-weight: 400;
+    font-size: 0.875rem;
+    color: ds.$text-muted;
+}
+
+.node-role {
+    font-size: var(--app-fs-sm);
+    color: ds.$text-muted;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.node-number {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: ds.$text-muted;
+    flex-shrink: 0;
+    @include ds.tabular-nums;
+}
+
+// ── Móvil: ocultar número bajo el nombre ─────────────────────────────────────
+@media (max-width: 47.99em) {
+    // Sangría reducida para que el árbol quepa en pantallas angostas
+    .org-row {
+        flex-wrap: wrap;
+        padding-inline-start: calc(var(--depth, 0) * 0.75rem + 0.75rem);
+    }
+
+    .node-number {
+        font-size: var(--app-fs-sm);
+        order: 5;
+        inline-size: 100%;
+        padding-inline-start: calc(2rem + 2.5rem + 0.85rem);
+    }
+}
+
+// ── Estado vacío ─────────────────────────────────────────────────────────────
+.empty-state {
+    @include ds.empty-state;
+}
+
+.tree-loading {
+    padding: 2rem;
+    text-align: center;
+    color: ds.$text-muted;
+}

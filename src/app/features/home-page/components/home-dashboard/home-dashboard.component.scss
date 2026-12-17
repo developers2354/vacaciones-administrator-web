@@ -1,0 +1,200 @@
+@use '../../../../shared/styles/design-system' as ds;
+
+:host {
+    display: block;
+    width: 100%;
+}
+
+.user-card {
+    @include ds.card;
+    --card-pad: clamp(1rem, 3vw, 2rem);
+    padding: 0;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.info-list,
+.card-footer {
+    margin-inline: var(--card-pad);
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem 2rem;
+    padding: var(--card-pad);
+    margin-block-end: 0.5rem;
+    background: var(--app-header-bg);
+    color: var(--app-on-header);
+    border-block-end: 3px solid ds.$brand;
+
+    .user-main-info {
+        display: flex;
+        gap: 1.25rem;
+        align-items: center;
+        min-inline-size: 0;
+
+        .avatar-large {
+            flex-shrink: 0;
+            inline-size: 72px;
+            block-size: 72px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 0 3px var(--app-on-header-muted);
+
+            img {
+                inline-size: 100%;
+                block-size: 100%;
+                object-fit: cover;
+            }
+
+            .initials-avatar {
+                inline-size: 100%;
+                block-size: 100%;
+                background-color: ds.$primary;
+                color: var(--app-on-accent);
+                display: grid;
+                place-items: center;
+                font-size: 1.5rem;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+            }
+        }
+
+        .user-details {
+            min-inline-size: 0;
+
+            h2 {
+                font-size: 1.375rem;
+                font-weight: 600;
+                line-height: 1.3;
+                margin: 0 0 0.25rem;
+                color: var(--app-on-header);
+                text-wrap: balance;
+            }
+
+            .position {
+                color: var(--app-on-header);
+                font-size: 0.875rem;
+                margin: 0.125rem 0 0;
+            }
+        }
+    }
+
+    .meta-label {
+        color: var(--app-on-header-muted);
+    }
+
+    .colab-number {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.125rem;
+        font-size: 0.8125rem;
+
+        .employee-id {
+            @include ds.brand-chip;
+            font-size: 0.9375rem;
+            padding: 0.25rem 0.75rem;
+
+            &::before { content: none; }
+        }
+    }
+}
+
+// ── Datos del colaborador (solo lectura) ─────────────────────────────────────
+.info-list {
+    margin-block: 0;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) 1fr;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.875rem;
+
+    &:not(:last-child) {
+        border-block-end: 1px solid ds.$border;
+    }
+
+    dt {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: ds.$text-muted;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: ds.$text-strong;
+        overflow-wrap: anywhere;
+    }
+
+    &--highlight {
+        margin-block-start: 0.5rem;
+        padding: 1rem;
+        border-radius: ds.$radius;
+        background: ds.$surface-subtle;
+    }
+}
+
+.num {
+    @include ds.tabular-nums;
+}
+
+.value-with-tag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.tag {
+    &--success { @include ds.tag-variant(success); }
+    &--warning { @include ds.tag-variant(warning); }
+    &--info    { @include ds.tag-variant(info); }
+    &--neutral { @include ds.tag-variant(neutral); }
+}
+
+.help-text {
+    @include ds.help-text;
+    margin-block-start: 0.5rem;
+}
+
+.card-footer {
+    margin-block: 1.5rem var(--card-pad);
+    display: flex;
+    justify-content: flex-end;
+
+    .btn-agendar {
+        @include ds.btn-primary;
+        min-block-size: 2.75rem;
+        padding-inline: 1.5rem;
+
+        .clt {
+            inline-size: 1.125rem;
+            block-size: 1.125rem;
+
+            &::before { font-size: 1.125rem; }
+        }
+    }
+}
+
+// La tarjeta se adapta a su propio ancho, no al viewport
+@container (width < 36rem) {
+    .info-row {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header .colab-number {
+        align-items: flex-start;
+    }
+
+    .card-footer .btn-agendar {
+        inline-size: 100%;
+    }
+}

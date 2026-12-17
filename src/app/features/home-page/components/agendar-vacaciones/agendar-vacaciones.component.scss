@@ -1,0 +1,427 @@
+@use '../../../../shared/styles/design-system' as ds;
+
+// ── Tarjeta principal ───────────────────────────────────────────────────────
+.card {
+    @include ds.card;
+    /* Referencia del overlay de carga (cubre solo la tarjeta) */
+    position: relative;
+    padding: 0;
+    overflow: clip;
+    container-type: inline-size;
+}
+
+.card-header {
+    @include ds.card-header-brand;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+
+    h2 {
+        margin: 0;
+        font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+        font-weight: 600;
+        color: var(--app-on-header);
+    }
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+// ── Calendario (estilos de marca en styles/primeng-overrides.scss + preset) ──
+.calendar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    inline-size: 100%;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 1px solid ds.$border;
+    border-radius: ds.$radius-card;
+    background: ds.$surface-subtle;
+}
+
+:host ::ng-deep .custom-schedule-calendar {
+    display: block;
+    max-inline-size: 100%;
+
+    .p-datepicker-panel {
+        max-inline-size: 100%;
+        overflow-x: auto;
+    }
+
+    // La plantilla gestiona la selección (día completo / medio día):
+    // se neutraliza el resaltado nativo de PrimeNG en días libres.
+    .p-datepicker-day-selected:not(:has(.day-full, .day-half)) {
+        background: transparent;
+        color: inherit;
+    }
+}
+
+.calendar-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    inline-size: 100%;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid ds.$border;
+
+    .cal-legend {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.btn-clear {
+    @include ds.btn-ghost;
+    color: ds.$danger;
+
+    &:hover:not(:disabled) { background: var(--app-danger-bg); }
+    &:disabled { color: ds.$text-muted; opacity: 0.6; }
+}
+
+// ── Formulario ──────────────────────────────────────────────────────────────
+.form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-row {
+    display: grid;
+    gap: 1rem 1.5rem;
+    align-items: center;
+
+    &--type {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    &--dates {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+:host ::ng-deep .vacation-type-select {
+    @include ds.select;
+    min-width: 0;
+}
+
+.dates-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group {
+    @include ds.field;
+
+    label {
+        @include ds.field-label;
+    }
+}
+
+.info-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: baseline;
+    font-size: 0.9375rem;
+
+    label {
+        font-weight: 500;
+        color: ds.$text-muted;
+    }
+
+    .value,
+    .days-count {
+        font-weight: 600;
+        color: ds.$text-strong;
+        @include ds.tabular-nums;
+    }
+}
+
+.card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid ds.$border;
+
+    .btn-primary { @include ds.btn-primary; padding-inline: 1.75rem; }
+    .btn-secondary { @include ds.btn-secondary; }
+}
+
+.confirm-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1rem;
+    text-align: center;
+
+    .confirm-icon {
+        display: grid;
+        place-items: center;
+        inline-size: 3.5rem;
+        block-size: 3.5rem;
+        border-radius: 50%;
+        background: var(--app-header-bg);
+        color: ds.$brand;
+    }
+
+    p {
+        margin: 0;
+        font-size: 1.0625rem;
+        color: ds.$text;
+    }
+}
+
+// ── Medios días ─────────────────────────────────────────────────────────────
+.medios-dias-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.btn-medios-dias {
+    @include ds.btn-secondary;
+    color: ds.$primary;
+
+    .clt {
+        inline-size: 18px;
+        block-size: 18px;
+
+        &::before { font-size: 18px; }
+    }
+}
+
+.helper-text {
+    margin: 0;
+    max-inline-size: 18rem;
+    font-size: var(--app-fs-sm);
+    line-height: 1.35;
+    color: ds.$text-muted;
+}
+
+/* Aviso: la selección no cabe en el saldo disponible */
+.helper-text--exceso {
+    color: ds.$warning;
+    font-weight: 600;
+}
+
+.medios-dias-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.medios-dias-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-radius: ds.$radius;
+    background: ds.$primary-soft;
+
+    .medios-dias-resumen-label {
+        font-size: 0.9375rem;
+        color: ds.$text;
+    }
+
+    .medios-dias-resumen-total {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: ds.$primary;
+        @include ds.tabular-nums;
+    }
+}
+
+.medios-dias-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-block-size: min(20rem, 50dvh);
+    overflow-y: auto;
+}
+
+.medios-dias-item {
+    padding: 0.75rem 1rem;
+    border: 1px solid ds.$border;
+    border-radius: ds.$radius;
+}
+
+.medios-dias-item-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.medios-dias-fecha {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: ds.$primary;
+    @include ds.tabular-nums;
+
+    &.es-medio-dia {
+        color: ds.$text-strong;
+    }
+}
+
+.medios-dias-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    label {
+        font-size: 0.875rem;
+        color: ds.$text;
+    }
+}
+
+.medios-dias-turno {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px dashed ds.$border;
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        label {
+            font-size: 0.875rem;
+            color: ds.$text;
+            cursor: pointer;
+        }
+    }
+}
+
+// La tarjeta se adapta a su propio ancho (pantallas escaladas o angostas)
+@container (width < 44rem) {
+    .form-row--type,
+    .form-row--dates {
+        grid-template-columns: 1fr;
+    }
+
+    .card-footer > button {
+        flex: 1 1 12rem;
+    }
+}
+
+// ── RF29: saldos. El total se lee como frase y como tira de días ────────────
+.saldos {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 1.75rem;
+}
+
+.saldos-title {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+    font-weight: 500;
+    color: ds.$text;
+}
+
+.saldos-total {
+    font-size: clamp(2.75rem, 2rem + 3vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: ds.$text-strong;
+    @include ds.tabular-nums;
+}
+
+// Cada cuadro es un día de calendario disponible
+.dia {
+    --dia: 0.875rem;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--dia);
+    block-size: var(--dia);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(8 23 84 / 0.18);
+
+    &--decision  { background: ds.$brand; }
+    &--directivo { background: ds.$primary; }
+    &--adicional { background: ds.$success; }
+    &--pendiente { background: ds.$warning; }
+
+    &--medio {
+        background-image: linear-gradient(135deg, transparent 50%, ds.$surface 50%);
+    }
+}
+
+.dias-tira {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-inline-size: 48rem;
+
+    .dia {
+        animation: dia-entra 320ms ease-out both;
+        animation-delay: calc(var(--i) * 18ms);
+    }
+}
+
+@keyframes dia-entra {
+    from { opacity: 0; transform: scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dias-tira .dia { animation: none; }
+}
+
+.saldos-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.875rem;
+}
+
+.saldo-item {
+    @include ds.stat-card;
+
+    > header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .saldo-vigencia {
+        @include ds.brand-chip;
+    }
+
+    &--vacio > p strong {
+        color: ds.$text-muted;
+    }
+
+    &--vacio .dia {
+        opacity: 0.45;
+    }
+}
+
+@container (width < 30rem) {
+    .saldos-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

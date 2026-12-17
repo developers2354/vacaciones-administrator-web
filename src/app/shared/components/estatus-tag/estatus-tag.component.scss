@@ -1,0 +1,24 @@
+@use '../../styles/design-system' as ds;
+
+:host { display: inline-flex; }
+
+.estatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
+  border-radius: ds.$radius-pill;
+  font-size: var(--app-fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  svg { flex-shrink: 0; }
+
+  @each $v in pending, success, danger, info, neutral {
+    &--#{$v} {
+      background-color: var(--app-#{$v}-bg);
+      color: var(--app-#{$v}-fg);
+    }
+  }
+}

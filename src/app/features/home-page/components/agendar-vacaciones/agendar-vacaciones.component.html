@@ -1,0 +1,200 @@
+<div class="card schedule-vacation-card">
+    <div class="card-header">
+        <h2>Agendar vacaciones</h2>
+    </div>
+
+    <div class="card-body">
+        <!-- RF29: saldos por concepto -->
+        @if (vacationTypes.length > 0) {
+        <section class="saldos" aria-labelledby="saldos-title">
+            <h3 class="saldos-title" id="saldos-title">
+                Tienes <strong class="saldos-total">{{ totalSaldo }}</strong>
+                {{ totalSaldo === 1 ? 'día disponible' : 'días disponibles' }}
+            </h3>
+            @if (diasTira.length > 0) {
+            <div class="dias-tira" role="img" [attr.aria-label]="resumenTira">
+                @for (d of diasTira; track $index) {
+                <span class="dia dia--{{ d.tono }}" [class.dia--medio]="d.medio"
+                    [style.--i]="$index" aria-hidden="true"></span>
+                }
+            </div>
+            }
+            <ul class="saldos-list">
+                @for (s of saldosPorConcepto; track s.concepto) {
+                <li class="saldo-item" [class.saldo-item--vacio]="s.dias === 0">
+                    <header><span class="dia dia--{{ tonoDe(s.concepto) }}" aria-hidden="true"></span>{{ s.concepto }}</header>
+                    <p class="saldo-dias"><strong>{{ s.dias }}</strong> {{ s.dias === 1 ? 'día' : 'días' }}</p>
+                    <footer>
+                        @if (s.fechaLimite && s.dias > 0) {
+                        <span class="saldo-vigencia">Vence {{ s.fechaLimite | date:'dd/MM/yyyy' }}</span>
+                        } @else if (s.dias === 0) {
+                        <span>Sin saldo disponible</span>
+                        } @else {
+                        <span>Sin fecha de vencimiento</span>
+                        }
+                    </footer>
+                </li>
+                }
+            </ul>
+        </section>
+        }
+
+        <div class="form-grid">
+
+            <div class="form-row form-row--type">
+                <div class="form-group">
+                    <label>Tipo de vacaciones:</label>
+                    <p-select [options]="vacationTypes" [(ngModel)]="selectedVacationType"
+                        (ngModelChange)="alCambiarTipoVacaciones()"
+                        optionLabel="name" optionValue="id" placeholder="Selecciona una opcion..." styleClass="vacation-type-select">
+                    </p-select>
+                </div>
+
+                <div class="info-group">
+                    <label>Días disponibles:</label>
+                    <span class="value" *ngIf="availableDays !== null">{{ availableDays }} Días</span>
+                    <span class="value" *ngIf="availableDays === null">--</span>
+                </div>
+            </div>
+
+            <div class="form-row form-row--dates">
+                <div class="dates-stack">
+                    <div class="info-group">
+                        <label>Fecha de inicio:</label>
+                        <span class="value">{{ startDate ? (startDate | date:'dd/MM/yyyy') : '--/--/----' }}</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Fecha de término:</label>
+                        <span class="value">{{ endDate ? (endDate | date:'dd/MM/yyyy') : '--/--/----' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <label>Días totales:</label>
+                    <span class="value">{{ totalDays > 0 ? totalDays + ' Días' : '--' }}</span>
+                </div>
+
+                <div class="medios-dias-group">
+                    <button type="button" class="btn-medios-dias" (click)="abrirConfigMediosDias()"
+                        [disabled]="selectionMap.size === 0">
+                        <span class="clt clt-clock-in-calendar" aria-hidden="true"></span>
+                        Configurar medios días
+                    </button>
+                    @if (excedeDiasDisponibles) {
+                    <p class="helper-text helper-text--exceso">
+                        Superas los días disponibles. Marca cuáles serán medio día.
+                    </p>
+                    } @else {
+                    <p class="helper-text">
+                        Elige los días en el calendario y marca aquí cuáles serán medio día.
+                    </p>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="calendar-wrapper" #calendarWrapper>
+            <p-datepicker
+                [(ngModel)]="dummyDate"
+                (onSelect)="manejarSeleccionFecha($event)"
+                [selectionMode]="'single'"
+                [numberOfMonths]="mesesCalendario()"
+                [inline]="true"
+                [minDate]="minDate"
+                class="custom-schedule-calendar">
+
+                <ng-template pTemplate="date" let-date>
+                    <span [ngClass]="obtenerClaseDia(date)">{{ date.day }}</span>
+                </ng-template>
+            </p-datepicker>
+
+            <!-- Leyenda: forma + color (completo = sólido, medio = diagonal) -->
+            <div class="calendar-footer">
+                <ul class="cal-legend" aria-label="Leyenda del calendario">
+                    <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--full" aria-hidden="true"></span>Día completo</li>
+                    <li class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--half" aria-hidden="true"></span>Medio día</li>
+                </ul>
+
+                <button type="button" class="btn-clear" (click)="limpiarSeleccion()" [disabled]="selectionMap.size === 0">
+                    <span class="clt clt-delete" aria-hidden="true"></span>
+                    Limpiar selección
+                </button>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+            <button type="button" class="btn-primary" [disabled]="isSaveDisabled" (click)="guardar()">Guardar vacaciones</button>
+        </div>
+    </div>
+
+    <!-- Diálogo de Confirmación -->
+    <app-popup 
+        [(visible)]="showConfirmDialog" 
+        title="Confirmar Vacaciones" 
+        saveLabel="Continuar"
+        (save)="ejecutarGuardado()"
+        (cancel)="showConfirmDialog = false"
+        [width]="'400px'">
+        <div class="confirm-content">
+            <span class="confirm-icon" aria-hidden="true"><span class="clt clt-calendar-success"></span></span>
+            <p>Se guardarán tus vacaciones, ¿deseas continuar?</p>
+        </div>
+    </app-popup>
+
+    <!-- Diálogo para marcar cuáles de los días elegidos serán medio día -->
+    <app-popup
+        [(visible)]="mostrarConfigMediosDias"
+        title="Configura tus días"
+        saveLabel="Aceptar"
+        cancelLabel="Cancelar"
+        (save)="aplicarConfigMediosDias()"
+        (cancel)="cancelarConfigMediosDias()"
+        (close)="cancelarConfigMediosDias()"
+        [width]="'480px'"
+        styleClass="medios-dias-popup">
+        <div class="medios-dias-body">
+            <div class="medios-dias-resumen">
+                <span class="medios-dias-resumen-label">Días seleccionados</span>
+                <span class="medios-dias-resumen-total">{{ totalDiasConfigurados }} días</span>
+            </div>
+
+            <ul class="medios-dias-lista">
+                @for (dia of diasConfigurables; track dia.fecha) {
+                <li class="medios-dias-item">
+                    <div class="medios-dias-item-fila">
+                        <span class="medios-dias-fecha" [class.es-medio-dia]="dia.esMedioDia">
+                            {{ dia.fechaVisible | date:'dd/MM/yyyy' }}
+                        </span>
+                        <div class="medios-dias-control">
+                            <p-toggleSwitch [(ngModel)]="dia.esMedioDia"></p-toggleSwitch>
+                            <label>Medio día</label>
+                        </div>
+                    </div>
+
+                    @if (dia.esMedioDia) {
+                    <div class="medios-dias-turno">
+                        <div class="radio-option">
+                            <p-radioButton [name]="'turno-' + dia.fecha" value="m" [(ngModel)]="dia.turno"
+                                [inputId]="'m-' + dia.fecha"></p-radioButton>
+                            <label [for]="'m-' + dia.fecha">Matutino</label>
+                        </div>
+                        <div class="radio-option">
+                            <p-radioButton [name]="'turno-' + dia.fecha" value="v" [(ngModel)]="dia.turno"
+                                [inputId]="'v-' + dia.fecha"></p-radioButton>
+                            <label [for]="'v-' + dia.fecha">Vespertino</label>
+                        </div>
+                    </div>
+                    }
+                </li>
+                }
+            </ul>
+        </div>
+    </app-popup>
+
+    <!-- Overlay de Carga -->
+    @if (isLoading) {
+    <app-loading-spinner [overlay]="true" message="Procesando solicitud..."></app-loading-spinner>
+    }
+</div>

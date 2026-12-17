@@ -1,0 +1,124 @@
+<div class="admin-agendar-container">
+    <div class="section-bar">
+        <h2 class="section-title">Días adicionales</h2>
+        <div class="bar-actions">
+            @if (filterPanelOpen) {
+            <div class="filter-backdrop" (click)="filterPanelOpen = false"></div>
+            <app-vacation-filter (filterApply)="onFilterApply($event)" (filterClose)="filterPanelOpen = false"
+                [showOverlaps]="false" [showStatus]="false" />
+            }
+            <button type="button" class="search-wrap" (click)="toggleFilterPanel()" [attr.aria-expanded]="filterPanelOpen">
+                <span class="clt clt-search" aria-hidden="true"></span>
+                <span>{{ filtrosActivos ? 'Filtros aplicados' : 'Buscar colaborador' }}</span>
+                @if (filtrosActivos) { <span class="search-count">{{ filtrosActivos }}</span> }
+            </button>
+        </div>
+    </div>
+
+    <div class="agendar-list">
+        @if (isLoading()) {
+        <app-loading-spinner [overlay]="true" message="Cargando equipo..."></app-loading-spinner>
+        }
+
+        @for (emp of employees(); track emp.personId) {
+        <article class="agendar-card">
+            <div class="card-body">
+                <div class="card-main">
+                    @if (emp.avatar) {
+                    <img [src]="emp.avatar" alt="" class="emp-avatar" />
+                    } @else {
+                    <div class="emp-initials" aria-hidden="true">{{ emp.initials }}</div>
+                    }
+                    <div class="emp-info">
+                        <span class="emp-name" [title]="emp.employeeName">{{ emp.employeeName }}</span>
+                        <span class="emp-id">{{ emp.employeeId }}</span>
+                        <div class="emp-role-container">
+                            <span class="emp-role">{{ emp.role }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-agregar" title="Agregar días" (click)="onAgregarDias(emp)">
+                        <span class="clt clt-add" aria-hidden="true"></span>
+                        <span class="btn-agregar__label">Agregar días</span>
+                    </button>
+                </div>
+            </div>
+        </article>
+        }
+
+        @if (!isLoading() && employees().length === 0) {
+        <div class="empty-state">
+            <span>No hay colaboradores disponibles</span>
+        </div>
+        }
+    </div>
+
+    @if (selectedEmployeeForDias) {
+    <app-popup [title]="'Agregar días extra: ' + selectedEmployeeForDias.employeeName" [(visible)]="agregarDiasVisible"
+        saveLabel="Guardar" cancelLabel="Cancelar" styleClass="agregar-dias-popup" (save)="AgregarDias()"
+        (cancel)="onAgregarDiasCancel()" (close)="onAgregarDiasCancel()"
+        [saveDisabled]="agregarDiasGuardando || agregarDiasLoadingMotivos || diasExtraToAdd <= 0 || selectedMotivoId === null || (selectedMotivoId === MOTIVO_OTRO_ID && !motivoOtroTexto.trim())">
+        <div class="agregar-dias-body">
+            @if (agregarDiasGuardando) {
+            <app-loading-spinner [overlay]="true" message="Guardando..."></app-loading-spinner>
+            }
+            <div class="agregar-dias-row">
+                <label class="form-label" for="diasExtra">Añadir días extra:</label>
+                <input type="number" id="diasExtra" [(ngModel)]="diasExtraToAdd" min="0" class="native-input-number" />
+            </div>
+
+            <div class="agregar-dias-motivos">
+                <label class="form-label">Selecciona el motivo</label>
+
+                @if (agregarDiasLoadingMotivos) {
+                <app-loading-spinner message="Cargando motivos..."></app-loading-spinner>
+                } @else {
+                <div class="motivos-list">
+                    @for (motivo of motivosList; track motivo.id) {
+                    <div class="motivo-item">
+                        <label [for]="'motivo-' + motivo.id">{{ motivo.nombre }}</label>
+                        <p-radioButton name="motivoGroup" [value]="motivo.id" [(ngModel)]="selectedMotivoId"
+                            [inputId]="'motivo-' + motivo.id">
+                        </p-radioButton>
+                    </div>
+                    }
+                </div>
+
+                @if (selectedMotivoId === MOTIVO_OTRO_ID) {
+                <div class="motivo-otro-wrap">
+                    <label class="form-label" for="motivoOtroTexto">Especifica el motivo:</label>
+                    <textarea pTextarea id="motivoOtroTexto" [(ngModel)]="motivoOtroTexto" rows="3" [fluid]="true"
+                        placeholder="Escribe el motivo..." maxlength="255">
+                    </textarea>
+                    <span class="motivo-char-counter" [class.motivo-char-near]="motivoOtroTexto.length >= 230">
+                        {{ motivoOtroTexto.length }} / 255
+                    </span>
+                </div>
+                }
+                }
+            </div>
+        </div>
+    </app-popup>
+    }
+
+    <nav class="pagination-wrap" aria-label="Paginación de días adicionales">
+        <button type="button" class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)"
+            aria-label="Página anterior">
+            <span class="clt clt-chevron-left" aria-hidden="true"></span>
+        </button>
+
+        @for (num of pageNumbers; track $index) {
+        @if (num === 'ellipsis') {
+        <span class="page-dots">...</span>
+        } @else {
+        <button type="button" class="page-num" [class.active]="num === currentPage()" (click)="goToPage(+num)">
+            {{ num }}
+        </button>
+        }
+        }
+
+        <button type="button" class="page-btn" [disabled]="currentPage() * pageSize >= totalRecords()"
+            (click)="goToPage(currentPage() + 1)" aria-label="Página siguiente">
+            <span class="clt clt-chevron-right" aria-hidden="true"></span>
+        </button>
+    </nav>
+</div>

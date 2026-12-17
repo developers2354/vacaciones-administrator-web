@@ -1,0 +1,343 @@
+@use 'variables' as v;
+
+nav#clt-sidebar {
+
+    position: relative;
+    display: inline-flex;
+    height: 100%;
+    overflow: visible;
+
+    > * {
+        position: relative;
+        z-index: 9;
+        height: 100%;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    [cl-option] {
+        width: 100%;
+        text-decoration: none;
+    }
+
+    #sidenav {
+        overflow-y: auto;
+        border-right: none;
+        width: v.$sidebar-collapsed-width;
+        transition: width 0.3s ease-in-out;
+        background-color: var(--app-navy);
+        padding: 0; // Remove padding to handle segments
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        .top-section {
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .bottom-section {
+            margin-top: auto;
+            padding: 20px 0 20px 0; // Reduced bottom padding slightly
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+
+            // Logout button with divider above it
+            button[cl-option]:last-child {
+                margin-top: 20px; // More space above logout
+                padding-top: 20px;
+                border-top: 1px solid rgb(255 255 255 / 0.12);
+                border-radius: 0;
+                width: 100% !important;
+                justify-content: flex-start !important;
+                padding-left: 28px;
+            }
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+            padding: 0 10px;
+            text-align: center;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            .company-logo {
+                width: auto;
+                max-width: 80%;
+                height: auto;
+                max-height: 40px;
+                // filter: brightness(0) invert(1); // Removiendo el filtro para que se vea el logo nuevo original
+                transition: all 0.3s ease;
+            }
+        }
+
+        // All menu items (links and buttons)
+        [cl-option], app-sidebar-option {
+            width: 100%;
+            display: flex;
+            justify-content: center; // Default for collapsed
+        }
+
+        [cl-option] {
+            width: 85%;
+            margin-bottom: 8px;
+            position: relative;
+            border-radius: var(--app-radius-control);
+            // !important: coltrane-option.scss fuerza color navy en :hover con !important
+            color: rgb(255 255 255 / 0.82) !important;
+            transition: background-color var(--app-duration-fast) ease-out, color var(--app-duration-fast) ease-out;
+            display: flex;
+            align-items: center;
+            padding: 12px 28px; // Fixed padding for left alignment
+            justify-content: flex-start !important; // Force left alignment
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            
+            &:hover:not([aria-selected="true"]) {
+                background-color: rgb(255 255 255 / 0.08);
+                color: var(--app-on-header) !important;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--app-brand);
+                outline-offset: -2px;
+            }
+
+            // Activo: fondo sutil + barra amarilla Coppel (forma además de color)
+            &[aria-selected="true"] {
+                background-color: rgb(255 255 255 / 0.12);
+                color: var(--app-on-header) !important;
+
+                &::before {
+                    content: '';
+                    position: absolute;
+                    inset-block: 8px;
+                    inset-inline-start: 0;
+                    inline-size: 3px;
+                    border-radius: 0 3px 3px 0;
+                    background: var(--app-brand);
+                }
+
+                .label { font-weight: 600; }
+            }
+
+            .icon, .clt {
+                color: currentColor !important;
+                font-size: 22px;
+                min-width: 24px; // Ensure consistent icon width
+                display: flex;
+                justify-content: center;
+                margin: 0;
+            }
+
+            .label {
+                font-weight: 500;
+                margin-left: 15px;
+                white-space: nowrap;
+            }
+        }
+    }
+    #submenu {
+        background-color: var(--color-background-body);
+        padding: 0 var(--spacing-6) 20px var(--spacing-6);
+        header {
+            position: sticky;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background-color: var(--app-surface);
+            top: 0;
+            border-bottom: 1px solid var(--color-border);
+            z-index: 9;
+            padding: var(--spacing-7) 0 var(--spacing-3) 0;
+            h4 {
+                margin: 0;
+            }
+            .clt-close {
+                color: var(--color-icon);
+            }
+        }
+        article {
+            padding-top: 12px;
+            column-count: 1;
+            column-gap: var(--spacing-4);
+            [cl-option] {
+                height: 40px;
+            }
+            .clt {
+                height: 24px;
+            }
+            dl {
+                width: 100%;
+                max-width: v.$sidebar-submenu-column-width;
+                break-inside: avoid;
+                margin: 0;
+                padding-bottom: var(--spacing-2);
+                dt { font-weight: 700; }
+                dd { margin-left: 1.5rem; }
+                dd a { color: var(--color-icon-soft); }
+            }
+        }
+    }
+    #overlay {
+        position: fixed;
+        display: none;
+        width: 100vw;
+        left: 0;
+        z-index: -2;
+        background-color: #000000;
+        opacity: 0.25;
+    }
+
+    &.sidebar-visible #sidenav {
+        margin-left: 0px;
+    }
+    &:not(.sidebar-expanded) #sidenav {
+        [cl-option] {
+            > *:not(.icon) { display: none }
+        }
+    }
+    &.submenu-visible {
+        #submenu {
+            width: v.$mobile-sidebar-submenu-area-width;
+        }
+        #overlay {
+            display: block;
+        }
+    }
+
+    @media only screen and (min-width: 48em) {
+        #submenu article {
+            column-count: 2;
+        }
+        &.submenu-visible #submenu {
+            width: v.$sidebar-submenu-area-width;
+            max-width: calc(100vw - 280px);
+        }
+        &.sidebar-expanded #sidenav, #sidenav:hover {
+            width: v.$sidebar-expanded-width;
+            [cl-option] {
+                > *:not(.icon) { display: block }
+            }
+        }
+    }
+
+    // ── Móvil: drawer que se desliza desde la izquierda ──────────────────────
+    // Guía navigation-drawer (variante "también es sidebar", sin top layer):
+    // position: fixed + z-index alto + clase de visibilidad.
+    .drawer-close {
+        display: none;
+    }
+
+    @media (max-width: 47.99em) {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 1000;
+        display: block;
+        inline-size: 0;
+        block-size: 100dvh;
+        overflow: visible;
+
+        > * {
+            block-size: auto;
+        }
+
+        #drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: rgb(0 0 0 / 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 200ms ease-out, visibility 0s linear 200ms;
+        }
+
+        #sidenav {
+            position: fixed;
+            inset-block: 0;
+            inset-inline-start: 0;
+            z-index: 1;
+            inline-size: min(20rem, 82dvw);
+            block-size: 100dvh;
+            padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+            padding-inline-start: env(safe-area-inset-left, 0px);
+            translate: -100% 0;
+            visibility: hidden;
+            box-shadow: var(--app-shadow-3);
+            transition: translate 250ms ease-out, visibility 0s linear 250ms;
+            overscroll-behavior: contain;
+
+            .top-section,
+            .bottom-section {
+                align-items: stretch;
+                padding-inline: 12px;
+            }
+
+            .logo-container {
+                justify-content: space-between;
+                margin-bottom: 16px;
+                padding: 0 4px 0 12px;
+                block-size: 56px;
+            }
+
+            [cl-option] {
+                inline-size: 100%;
+                min-block-size: 48px;
+                padding: 12px 16px;
+                margin-bottom: 4px;
+
+                > *:not(.icon) {
+                    display: block;
+                }
+            }
+
+            .bottom-section button[cl-option]:last-child {
+                padding-left: 16px;
+            }
+        }
+
+        .drawer-close {
+            display: inline-grid;
+            place-items: center;
+            inline-size: 44px;
+            block-size: 44px;
+            padding: 0;
+            border: 0;
+            border-radius: var(--app-radius-control);
+            background: transparent;
+            color: var(--app-on-header);
+            cursor: pointer;
+
+            &:hover { background: rgb(255 255 255 / 0.1); }
+            &:focus-visible {
+                outline: 2px solid var(--app-brand);
+                outline-offset: -2px;
+            }
+        }
+
+        &.sidebar-visible {
+            #drawer-backdrop {
+                opacity: 1;
+                visibility: visible;
+                transition: opacity 200ms ease-out;
+            }
+
+            #sidenav {
+                translate: 0 0;
+                visibility: visible;
+                transition: translate 250ms ease-out;
+            }
+        }
+    }
+}

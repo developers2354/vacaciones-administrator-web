@@ -1,0 +1,45 @@
+@use '../../styles/design-system' as ds;
+
+// La cabecera navy, el botón cerrar y el footer de todos los diálogos vienen de
+// styles/primeng-overrides.scss. Aquí solo el layout propio de app-popup y sus botones.
+
+:host {
+    display: contents;
+}
+
+::ng-deep .app-popup {
+    &.p-dialog,
+    .p-dialog {
+        display: flex;
+        flex-direction: column;
+        max-block-size: calc(100dvh - 2rem);
+    }
+
+    .p-dialog-content {
+        flex: 1;
+        min-block-size: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-color: var(--app-border-strong) transparent;
+    }
+
+    .popup-btn-cancel {
+        @include ds.btn-secondary;
+        min-inline-size: 7rem;
+    }
+
+    .popup-btn-save {
+        @include ds.btn-primary;
+        min-inline-size: 7rem;
+
+        &.is-danger:not(:disabled) {
+            background: var(--app-danger-solid);
+            border-color: var(--app-danger-solid);
+
+            &:hover {
+                background: color-mix(in oklab, var(--app-danger-solid), black 15%);
+                border-color: color-mix(in oklab, var(--app-danger-solid), black 15%);
+            }
+        }
+    }
+}

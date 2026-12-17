@@ -1,0 +1,102 @@
+
+@if (topMenuItems().length > 0 || bottomMenuItems().length > 0) {
+
+    <nav id="clt-sidebar" aria-label="Menú principal"
+        [attr.role]="isHandset ? 'dialog' : null"
+        [attr.aria-modal]="isHandset && visibleSidebar ? 'true' : null"
+        [class]="{
+            'sidebar-visible': (!isHandset || visibleSidebar),
+            'sidebar-expanded': visibleSidebar,
+            'submenu-visible': selectedOptions[1],
+            }">
+
+        <!-------------------- FONDO DEL DRAWER (solo móvil) -->
+        @if (isHandset) {
+            <div id="drawer-backdrop" (click)="closeDrawer()" aria-hidden="true"></div>
+        }
+    
+        <!-------------------- SIDEBAR ICON MENU -->
+
+        @if(topMenuItems().length > 0 || bottomMenuItems().length > 0) {
+            <article id="sidenav">
+                <div class="top-section">
+                    <!-- Logo -->
+                    <div class="logo-container">
+                        <img class="company-logo" [src]="appLogo" [alt]="companyName">
+                        @if (isHandset) {
+                            <button type="button" id="drawer-close" class="drawer-close"
+                                aria-label="Cerrar menú" (click)="closeDrawer()">
+                                <span class="clt clt-close" aria-hidden="true"></span>
+                            </button>
+                        }
+                    </div>
+                    @for(item of topMenuItems(); track item.url) {
+                        <app-sidebar-option
+                            [item]="item"
+                            [selectedItem]="selectedOptions[1]"
+                            (selected)="selectOption($event, 1)"
+                            (action)="onMenuAction($event)"
+                        />
+                    }
+                </div>
+                
+                <div class="bottom-section">
+                    @for(item of bottomMenuItems(); track item.url) {
+                        <app-sidebar-option
+                            [item]="item"
+                            [selectedItem]="selectedOptions[1]"
+                            (selected)="selectOption($event, 1)"
+                            (action)="onMenuAction($event)"
+                        />
+                    }
+                    <button type="button" cl-option (click)="confirmLogout()" title="Cerrar sesión">
+                        <span class="clt icon clt-logout" aria-hidden="true"></span>
+                        <span class="label">Cerrar sesión</span>
+                    </button>
+                </div>
+            </article>
+        }
+
+        <!-------------------- SIDEBAR FULL SUBMENU -->
+
+        @if(selectedOptions[1] && selectedOptions[1].children) {
+            <section id="submenu">
+                <header>
+                    <h4 class="cl-subheader-1">{{selectedOptions[1].name }}</h4>
+                    <button cl-icon-button-flat (click)="resetSidebar()">
+                        <span class="clt clt-close"></span>
+                    </button>
+                </header>
+                <article>
+                @for(option_deep_2 of selectedOptions[1]!.children; track option_deep_2.title) {
+                    <dl>
+                        <dt class="cl-body"> {{ option_deep_2.title }} </dt>
+                        @for(option_deep_2 of option_deep_2!.menu; track option_deep_2.url) {
+
+                            <app-sidebar-option
+                                [item]="option_deep_2"
+                                [selectedItem]="selectedOptions[2]"
+                                (selected)="selectOption($event, 2)"
+                            />
+
+                            @if(option_deep_2.children) {
+                                @for(option_deep_3 of option_deep_2.children; track option_deep_3.title) {
+                                    <dd>
+                                        @for(option_deep_3 of option_deep_3!.menu; track option_deep_3.url) {
+                                            <a class="cl-small" [routerLink]="option_deep_3.url"> 
+                                                <div>{{option_deep_3.name}}</div>
+                                            </a>
+                                        }
+                                    </dd>
+                                }
+                            }
+                        }
+                    </dl>
+                }
+                </article>
+            </section>
+            <!-------------------- SIDEBAR OVERLAY BACK -->
+            <div id="overlay" (click)="resetSidebar()"></div>
+        }
+    </nav>
+}

@@ -1,0 +1,212 @@
+// ═════════════════════════════════════════════════════════════════════════════
+// Complementos de PrimeNG que los tokens del preset (core/theme/app-preset.ts)
+// no cubren. Global y sin !important: detalles de marca del calendario y diálogos.
+// ═════════════════════════════════════════════════════════════════════════════
+
+@use '../app/shared/styles/design-system' as ds;
+
+.p-datepicker {
+    font-variant-numeric: tabular-nums;
+
+    // Cabecera navy: botones anterior/siguiente en blanco
+    .p-datepicker-header {
+        border-block-end: 3px solid var(--app-brand);
+
+        .p-datepicker-prev-button,
+        .p-datepicker-next-button {
+            color: var(--app-on-header);
+
+            &:not(:disabled):hover {
+                background: rgb(255 255 255 / 0.12);
+                color: var(--app-on-header);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--app-brand);
+                outline-offset: 1px;
+            }
+        }
+    }
+
+    .p-datepicker-calendar-container .p-datepicker-calendar {
+        margin: 0.25rem 0.5rem 0.5rem;
+    }
+
+    // Fines de semana (S y D, la semana inicia en lunes): número atenuado
+    .p-datepicker-calendar td:nth-child(n + 6) > .p-datepicker-day:not(.p-datepicker-day-selected):not(:has(.day-full, .day-half)) {
+        color: var(--app-text-muted);
+    }
+
+    // Hoy: aro oscuro (forma, no solo color)
+    .p-datepicker-today > .p-datepicker-day:not(.p-datepicker-day-selected) {
+        box-shadow: inset 0 0 0 2px var(--app-text-strong);
+        font-weight: 600;
+    }
+
+    // Día pasado (antes de minDate): tachado y atenuado (forma además de color)
+    .p-datepicker-day.p-disabled {
+        color: var(--app-text-muted);
+        text-decoration: line-through;
+    }
+
+    // ── Clases semánticas de plantilla (pTemplate="date") ──────────────────
+    // Día completo: celda azul sólida
+    .p-datepicker-day:has(> .day-full) {
+        background: var(--app-accent);
+        color: var(--app-on-accent);
+        font-weight: 600;
+    }
+
+    // Medio día: celda partida en diagonal (se distingue por forma)
+    .p-datepicker-day:has(> .day-half) {
+        background: linear-gradient(135deg, var(--app-accent) 50%, var(--app-accent-muted) 50%);
+        color: var(--app-on-accent);
+        font-weight: 600;
+        text-shadow: 0 0 2px rgb(8 23 84 / 0.6);
+    }
+
+    // Fecha actual que se va a reagendar: neutra con contorno punteado
+    .p-datepicker-day:has(> .day-ghost) {
+        background: var(--app-neutral-bg);
+        color: var(--app-text);
+        outline: 2px dashed var(--app-text-muted);
+        outline-offset: -2px;
+        font-weight: 600;
+    }
+
+    // Empalmes: indicador inferior en lugar de rellenar la celda
+    .p-datepicker-day:has(> .empalme-dia-verde),
+    .p-datepicker-day:has(> .empalme-dia-rojo) {
+        position: relative;
+        font-weight: 600;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-inline: 25%;
+            inset-block-end: 3px;
+            block-size: 3px;
+            border-radius: 2px;
+        }
+    }
+
+    .p-datepicker-day:has(> .empalme-dia-verde) {
+        background: var(--app-success-bg);
+        color: var(--app-success-fg);
+
+        &::after { background: var(--app-success-fg); }
+    }
+
+    .p-datepicker-day:has(> .empalme-dia-rojo) {
+        background: var(--app-danger-bg);
+        color: var(--app-danger-fg);
+
+        &::after { background: var(--app-danger-fg); }
+    }
+}
+
+// Muestras de leyenda reutilizables (Agendar, Reagendar, Empalmes)
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--app-text-body);
+
+    &__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    &__swatch {
+        inline-size: 1rem;
+        block-size: 1rem;
+        border-radius: 4px;
+        flex-shrink: 0;
+
+        &--full { background: var(--app-accent); }
+        &--half { background: linear-gradient(135deg, var(--app-accent) 50%, var(--app-accent-muted) 50%); }
+        &--ok { background: var(--app-success-bg); box-shadow: inset 0 -3px 0 var(--app-success-fg); }
+        &--overlap { background: var(--app-danger-bg); box-shadow: inset 0 -3px 0 var(--app-danger-fg); }
+    }
+}
+
+// ── Diálogos (app-popup, p-dialog, p-confirmDialog, DialogService) ─────────
+// Mismo lenguaje que las barras de título: cabecera navy + subrayado amarillo.
+// Siempre caben en pantallas bajas (laptops escaladas) y en móvil.
+.p-dialog {
+    max-block-size: calc(100dvh - 2rem);
+    max-inline-size: calc(100vw - 1.5rem);
+    overflow: hidden;
+
+    .p-dialog-header {
+        background: var(--app-header-bg);
+        color: var(--app-on-header);
+        border-block-end: 3px solid var(--app-brand);
+    }
+
+    .p-dialog-title {
+        color: var(--app-on-header);
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+
+    .p-dialog-close-button,
+    .p-dialog-maximize-button {
+        color: var(--app-on-header);
+        background: transparent;
+        border: 0;
+
+        &:not(:disabled):hover {
+            background: rgb(255 255 255 / 0.12);
+            color: var(--app-on-header);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--app-brand);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+    }
+
+    .p-dialog-content {
+        color: var(--app-text-body);
+    }
+
+    .p-dialog-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--app-border);
+    }
+}
+
+// Botones de p-confirmDialog: mismos estilos que el resto de la app
+.p-confirmdialog {
+    .p-confirmdialog-accept-button {
+        @include ds.btn-primary;
+    }
+
+    .p-confirmdialog-reject-button {
+        @include ds.btn-secondary;
+    }
+
+    // Acción destructiva (acceptButtonStyleClass: 'confirm-danger')
+    .p-confirmdialog-accept-button.confirm-danger:not(:disabled) {
+        background: var(--app-danger-solid);
+        border-color: var(--app-danger-solid);
+
+        &:hover {
+            background: color-mix(in oklab, var(--app-danger-solid), black 15%);
+            border-color: color-mix(in oklab, var(--app-danger-solid), black 15%);
+        }
+    }
+
+    .p-confirmdialog-message {
+        color: var(--app-text-body);
+        line-height: 1.5;
+    }
+}

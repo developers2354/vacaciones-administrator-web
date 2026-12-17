@@ -1,0 +1,14 @@
+{
+  "/api": {
+    "target": "",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/vacaciones-swagger": {
+    "target": "https://dev-apigee.coppel.com",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

@@ -1,0 +1,171 @@
+<div class="suplencias-page">
+  @if (guardando) {
+    <app-loading-spinner [overlay]="true" message="Guardando..."></app-loading-spinner>
+  }
+  @if (isLoading()) {
+    <app-loading-spinner [overlay]="true" message="Quitando permiso..."></app-loading-spinner>
+  }
+
+  <div class="section-bar">
+    <h1 class="section-title">Suplencias</h1>
+    <span class="section-subtitle">Asignar permisos para suplencia temporal</span>
+  </div>
+
+  <div class="suplencias-content">
+    <div class="suplencias-form">
+      <div class="suplencias-field">
+        <label class="suplencias-label">Equipos</label>
+        <p-select
+          [options]="equiposOptions"
+          [(ngModel)]="form.equipos"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Seleccione un equipo"
+          [filter]="true"
+          filterBy="label"
+          (onChange)="onDepartamentoChange()"
+          [disabled]="hasSubstitute"
+          class="suplencias-select"
+        />
+      </div>
+
+      <div class="suplencias-field">
+        <label class="suplencias-label">Número de empleado:</label>
+        <p-autocomplete
+          [(ngModel)]="selectedEmpleado"
+          [suggestions]="empleadoSuggestions"
+          (completeMethod)="onEmpleadoComplete($event)"
+          (ngModelChange)="onEmpleadoSelect($event)"
+          (input)="onNumeroEmpleadoInput($event)"
+          optionLabel="numero"
+          placeholder=""
+          [dropdown]="false"
+          [disabled]="hasSubstitute"
+          class="suplencias-autocomplete"
+          inputStyleClass="suplencias-input"
+        >
+          <ng-template let-empleado pTemplate="item">
+            <div class="suplencias-ac-item">
+              <span class="suplencias-ac-numero">{{ empleado.numero }}</span>
+              <span class="suplencias-ac-nombre">{{ empleado.nombre }}</span>
+            </div>
+          </ng-template>
+        </p-autocomplete>
+      </div>
+
+      <div class="suplencias-field">
+        <label class="suplencias-label">Nombre:</label>
+        <p-autocomplete
+          [(ngModel)]="selectedNombre"
+          [suggestions]="nombreSuggestions"
+          (completeMethod)="onNombreComplete($event)"
+          (ngModelChange)="onEmpleadoSelect($event)"
+          (input)="onNombreInput($event)"
+          optionLabel="nombre"
+          placeholder=""
+          [dropdown]="false"
+          [disabled]="hasSubstitute"
+          class="suplencias-autocomplete"
+          inputStyleClass="suplencias-input"
+        />
+      </div>
+
+      <div class="suplencias-field">
+        <label class="suplencias-label">Puesto:</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="form.puesto"
+          class="suplencias-input"
+          placeholder=""
+          [disabled]="true"
+        />
+      </div>
+
+      <div class="suplencias-field">
+        <label class="suplencias-label">Fecha Inicio:</label>
+        <span class="p-input-icon-right suplencias-input-wrap">
+          <p-datepicker
+            [(ngModel)]="fechaInicio"
+            (ngModelChange)="onFechaInicioChange()"
+            [inline]="false"
+            [showWeek]="false"
+            dateFormat="dd/mm/yy"
+            [minDate]="minDateInicio"
+            [inputId]="'suplencias-fecha-inicio-input'"
+            [disabled]="hasSubstitute"
+            class="suplencias-tiempo-calendar"
+          />
+          <i class="pi pi-calendar suplencias-input-icon"></i>
+        </span>
+      </div>
+
+      <div class="suplencias-field">
+        <label class="suplencias-label">Fecha Fin:</label>
+        <span class="p-input-icon-right suplencias-input-wrap">
+          <p-datepicker
+            [(ngModel)]="fechaFin"
+            [inline]="false"
+            [showWeek]="false"
+            dateFormat="dd/mm/yy"
+            [minDate]="minDateFin"
+            [inputId]="'suplencias-fecha-fin-input'"
+            [disabled]="hasSubstitute"
+            class="suplencias-tiempo-calendar"
+          />
+          <i class="pi pi-calendar suplencias-input-icon"></i>
+        </span>
+      </div>
+
+      <!-- Funcionalidad de actualizar fecha deshabilitada temporalmente -->
+      <!-- @if (hasSubstitute && !showNuevaFechaFin) {
+      <div class="suplencias-field">
+        <button type="button" class="suplencias-btn-actualizar-fecha" (click)="onMostrarNuevaFecha()">
+          Actualizar fecha
+        </button>
+      </div>
+      }
+
+      @if (hasSubstitute && showNuevaFechaFin) {
+      <div class="suplencias-field">
+        <label class="suplencias-label">Nueva fecha fin:</label>
+        <span class="p-input-icon-right suplencias-input-wrap">
+          <p-datepicker
+            [(ngModel)]="nuevaFechaFin"
+            (ngModelChange)="onNuevaFechaFinChange()"
+            [inline]="false"
+            [showWeek]="false"
+            dateFormat="dd/mm/yy"
+            [minDate]="minDate"
+            [inputId]="'suplencias-nueva-fecha-input'"
+            class="suplencias-tiempo-calendar"
+          />
+          <i class="pi pi-calendar suplencias-input-icon"></i>
+        </span>
+        <div class="suplencias-field-actions">
+          <button
+            type="button"
+            class="suplencias-btn-save"
+            [class.suplencias-btn-save--active]="dateChanged"
+            [disabled]="!dateChanged"
+            (click)="onActualizar()">
+            Actualizar
+          </button>
+        </div>
+      </div>
+      } -->
+    </div>
+
+    <div class="suplencias-side">
+      <img [src]="avatarUrl" alt="" class="suplencias-avatar" />
+      <button
+        type="button"
+        class="suplencias-btn-save"
+        [class.suplencias-btn-save--active]="allFieldsFilled || hasSubstitute"
+        [disabled]="guardando"
+        (click)="onBtnClick()">
+        {{ hasSubstitute ? 'Quitar permiso' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

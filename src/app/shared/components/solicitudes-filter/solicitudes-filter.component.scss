@@ -1,0 +1,210 @@
+@use '../../styles/design-system' as ds;
+
+:host {
+    display: block;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1000;
+}
+
+.filter-panel {
+    inline-size: min(22rem, 100vw - 2rem);
+    max-block-size: calc(100dvh - 12rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--app-surface);
+    border: 1px solid ds.$border;
+    border-radius: ds.$radius-card;
+    box-shadow: ds.$shadow-overlay;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.filter-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--app-text);
+}
+
+.filter-close-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--app-text-muted);
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: ds.$radius;
+    transition: color 0.2s, background 0.2s;
+    font-size: 1rem;
+
+    &:hover {
+        color: var(--app-text);
+        background: var(--app-surface-hover);
+    }
+
+    @include ds.focus-ring;
+}
+
+.filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--app-text-body);
+    }
+
+    &.filter-toggle {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+}
+
+.filter-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .chip-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: ds.$radius;
+        border: 1px solid ds.$border;
+        background: ds.$surface;
+        cursor: pointer;
+        margin: 0;
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            accent-color: var(--app-accent);
+            cursor: pointer;
+        }
+
+        .chip-label {
+            font-size: 0.875rem;
+            color: var(--app-text-body);
+            font-weight: 500;
+        }
+
+        &:has(input:checked) {
+            background: var(--app-accent-soft);
+            border-color: var(--app-accent-muted);
+
+            .chip-label {
+                color: var(--app-text-body);
+            }
+        }
+    }
+}
+
+::ng-deep .filter-autocomplete {
+    width: 100%;
+
+    .filter-autocomplete-input {
+        width: 100%;
+        font-size: 0.875rem;
+        color: var(--app-text);
+        background: ds.$surface;
+        border-radius: ds.$radius;
+        border: 1px solid ds.$border-strong;
+        padding: 0.5rem 0.75rem;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+
+        &:focus {
+            border-color: var(--app-accent);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--app-accent-muted);
+        }
+    }
+}
+
+.filter-calendar {
+    width: 100%;
+}
+
+.filter-month-label {
+    display: block;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--app-accent);
+    margin-top: 0.25rem;
+}
+
+::ng-deep .filter-datepicker {
+    width: 100%;
+
+    .p-datepicker {
+        border: none !important;
+        background: transparent !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .p-datepicker-header {
+        background: transparent !important;
+        padding: 0.5rem 0 !important;
+    }
+
+    /* Year nav in header — solo lectura, no clickable */
+    .p-datepicker-select-year {
+        font-weight: 700;
+        color: var(--app-text);
+        cursor: default !important;
+        pointer-events: none !important;
+    }
+
+    /* Month picker — 3 columnas, ancho completo */
+    .p-datepicker-month {
+        display: inline-flex !important;
+        width: 33.3% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0.5rem 0.25rem !important;
+        border-radius: ds.$radius !important;
+        cursor: pointer !important;
+        font-size: 0.875rem !important;
+        color: var(--app-text) !important;
+        box-sizing: border-box !important;
+        &:hover { background: var(--app-surface-hover) !important; color: var(--app-accent) !important; }
+        &.p-datepicker-month-selected { background: var(--app-accent) !important; color: var(--app-on-accent) !important; }
+    }
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.filter-actions .btn-limpiar {
+    flex: 1;
+    @include ds.btn-secondary;
+}
+
+.filter-actions .btn-aplicar {
+    flex: 1;
+    @include ds.btn-primary;
+}

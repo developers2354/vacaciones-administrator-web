@@ -1,0 +1,298 @@
+@use '../../shared/styles/design-system' as ds;
+
+.page-container {
+  @include ds.page-container;
+  position: relative;
+}
+
+.section-bar {
+  @include ds.section-bar;
+}
+
+// ── Cards con cabecera navy ─────────────────────────────────────────────────
+.doc-card {
+  @include ds.card;
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+
+  &__header {
+    @include ds.card-header-brand;
+  }
+
+  &__body {
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+}
+
+.help {
+  @include ds.help-text;
+  margin-block-end: 1rem;
+}
+
+.doc-loading {
+  position: relative;
+  min-height: 120px;
+}
+
+// ── Documento vigente ───────────────────────────────────────────────────────
+.doc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+}
+
+// Ícono de documento con etiqueta "PDF"
+.doc-icon {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3.5rem;
+  border-radius: 6px;
+  background: ds.$primary-soft;
+  color: ds.$primary;
+
+  .clt {
+    inline-size: 28px;
+    block-size: 28px;
+
+    &::before { font-size: 28px; }
+  }
+
+  &__ext {
+    position: absolute;
+    inset-block-end: 6px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--app-danger-solid);
+    color: var(--app-on-solid);
+    font-size: var(--app-fs-meta);
+    font-weight: 600;
+  }
+
+  &--sm {
+    inline-size: 2.25rem;
+    block-size: 2.5rem;
+
+    .doc-icon__ext { inset-block-end: auto; }
+  }
+}
+
+.doc-info {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.doc-name {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: ds.$text-strong;
+  overflow-wrap: anywhere;
+}
+
+.doc-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  color: ds.$text-muted;
+  @include ds.tabular-nums;
+
+  > span:not(:last-child)::after {
+    content: '·';
+    margin-inline-start: 0.75rem;
+    color: ds.$border-strong;
+  }
+}
+
+.doc-version {
+  @include ds.brand-chip;
+}
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .clt {
+    inline-size: 18px;
+    block-size: 18px;
+
+    &::before { font-size: 18px; }
+  }
+}
+
+// ── Zona de carga (input nativo estilizado) ─────────────────────────────────
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: clamp(1.25rem, 4vw, 2rem) 1rem;
+  text-align: center;
+  border: 2px dashed ds.$border-strong;
+  border-radius: ds.$radius-card;
+  background: ds.$surface-subtle;
+  cursor: pointer;
+  transition: border-color ds.$duration ease-out, background-color ds.$duration ease-out;
+
+  &:hover,
+  &:focus-within {
+    border-color: ds.$primary;
+    background: ds.$primary-soft;
+  }
+
+  &.is-dragover {
+    border-color: ds.$primary;
+    border-style: solid;
+    background: var(--app-accent-muted);
+  }
+
+  &.has-error {
+    border-color: ds.$danger;
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 0.25rem;
+    border-radius: 50%;
+    background: var(--app-header-bg);
+    color: ds.$brand;
+
+    .clt {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+  }
+
+  &__text {
+    font-size: 0.9375rem;
+    color: ds.$text;
+
+    strong {
+      color: ds.$primary;
+      font-weight: 600;
+    }
+  }
+
+  &__hint {
+    font-size: 0.8125rem;
+    color: ds.$text-muted;
+  }
+
+  // El input sigue siendo nativo (teclado, lectores de pantalla, selector del SO);
+  // solo se estiliza su botón y se oculta el texto "Ningún archivo seleccionado".
+  &__input {
+    margin-block-start: 0.5rem;
+    max-inline-size: 100%;
+    font-size: 0;
+    color: transparent;
+    cursor: pointer;
+
+    &::file-selector-button {
+      @include ds.btn-secondary;
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 3px;
+      border-radius: ds.$radius;
+    }
+  }
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: ds.$radius;
+  background: var(--app-danger-bg);
+  color: ds.$danger;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  .clt {
+    inline-size: 18px;
+    block-size: 18px;
+    flex-shrink: 0;
+
+    &::before { font-size: 18px; }
+  }
+}
+
+// Archivo seleccionado
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid ds.$border;
+  border-radius: ds.$radius;
+  background: ds.$surface;
+
+  &__info {
+    flex: 1;
+    min-inline-size: 0;
+    display: grid;
+  }
+
+  &__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: ds.$text-strong;
+    overflow-wrap: anywhere;
+  }
+
+  &__size {
+    font-size: 0.8125rem;
+    color: var(--app-success-fg);
+    @include ds.tabular-nums;
+  }
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 1.25rem;
+}
+
+// ── Botones ─────────────────────────────────────────────────────────────────
+.btn-primary { @include ds.btn-primary; }
+.btn-outline { @include ds.btn-outline; }
+.btn-ghost   { @include ds.btn-ghost; }
+
+.empty-state {
+  @include ds.empty-state;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Móvil: acciones a todo el ancho (según el ancho de la propia card)
+@container (width < 30rem) {
+  .doc-actions,
+  .upload-actions {
+    inline-size: 100%;
+
+    > button { flex: 1; }
+  }
+}

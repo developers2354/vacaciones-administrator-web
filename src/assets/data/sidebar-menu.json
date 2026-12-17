@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Home",
+    "url": "/home",
+    "icon": "home"
+  },
+  {
+    "name": "Agendadas",
+    "url": "/agendar-vacaciones-colab",
+    "icon": "calendar"
+  },
+  {
+    "name": "Solicitudes",
+    "url": "/solicitud-vacaciones-colab",
+    "icon": "description"
+  },
+  {
+    "name": "Historial",
+    "url": "/historial-colaborador",
+    "icon": "history"
+  },
+  {
+    "name": "Agendar",
+    "url": "/agendar-admin",
+    "icon": "event_available"
+  },
+  {
+    "name": "Suplencias",
+    "url": "/permiso-admin-temporal",
+    "icon": "pi pi-cog"
+  }
+]

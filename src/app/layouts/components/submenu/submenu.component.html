@@ -1,0 +1,10 @@
+<section id="clt-submenu">
+    @for(item of menuItems; track item.name) {
+        <div>
+            <a cl-option-core [routerLink]="item.url">
+                @if(item['icon'])   { <span [class]="formatIcon(item['icon'])"> </span>     }
+                @if(item['name'])   { <span class="label"> {{item['name']}} </span>         }
+            </a>
+        </div>
+    }
+</section>

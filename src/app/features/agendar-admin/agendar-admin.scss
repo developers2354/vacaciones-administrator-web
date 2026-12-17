@@ -1,0 +1,228 @@
+@use '../../shared/styles/design-system' as ds;
+
+.admin-agendar-container {
+    @include ds.page-container;
+}
+
+// ── Encabezado ──────────────────────────────────────────────────────────────
+.section-bar {
+    @include ds.section-bar;
+    position: relative;
+
+    .section-title { margin: 0; }
+}
+
+.bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.search-wrap { @include ds.search-trigger; }
+
+// ── Lista de colaboradores ───────────────────────────────────────────────────
+.agendar-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-block-size: 12rem;
+}
+
+.agendar-card {
+    @include ds.card;
+    padding: 0;
+    container: adicional / inline-size;
+    transition: box-shadow ds.$duration ease-out;
+
+    &:hover,
+    &:focus-within { box-shadow: ds.$shadow-raised; }
+
+    .card-body { padding: 0.875rem 1.25rem; }
+}
+
+.card-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+
+    @container adicional (inline-size < 28rem) {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+
+        .btn-agregar {
+            grid-column: 1 / -1;
+            justify-self: end;
+        }
+    }
+}
+
+.emp-avatar,
+.emp-initials {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.emp-avatar { object-fit: cover; }
+
+.emp-initials {
+    display: grid;
+    place-items: center;
+    background: ds.$primary-soft;
+    color: ds.$primary;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.emp-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-inline-size: 0;
+}
+
+.emp-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: ds.$text-strong;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.emp-id {
+    font-size: 0.8125rem;
+    color: ds.$text-muted;
+    @include ds.tabular-nums;
+}
+
+.emp-role-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-block-start: 0.125rem;
+}
+
+.emp-role {
+    font-size: var(--app-fs-sm);
+    font-weight: 500;
+    padding: 0.125rem 0.5rem;
+    border-radius: ds.$radius-pill;
+    background: ds.$surface-subtle;
+    color: ds.$text-muted;
+    border: 1px solid ds.$border;
+}
+
+.btn-agregar {
+    @include ds.btn-ghost;
+    gap: 0.375rem;
+    white-space: nowrap;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem;
+
+    .btn-agregar__label { font-size: 0.875rem; }
+}
+
+// ── Estado vacío ─────────────────────────────────────────────────────────────
+.empty-state {
+    @include ds.empty-state;
+}
+
+// ── Paginación ───────────────────────────────────────────────────────────────
+.pagination-wrap {
+    @include ds.pagination;
+}
+
+.filter-backdrop { @include ds.filter-backdrop; }
+
+// ── Popup: Agregar días ──────────────────────────────────────────────────────
+::ng-deep .agregar-dias-popup {
+    .p-dialog {
+        width: min(90vw, 800px);
+    }
+}
+
+.agregar-dias-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.agregar-dias-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.form-label {
+    font-weight: 600;
+    color: ds.$text-strong;
+    font-size: 0.9375rem;
+}
+
+.agregar-dias-motivos {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-start: 0.5rem;
+
+    .motivos-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .motivo-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-block-end: 1px solid ds.$border;
+
+        label {
+            font-size: 0.9375rem;
+            color: ds.$text;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        &:last-child { border-block-end: none; }
+    }
+}
+
+.motivo-otro-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+
+    textarea { resize: vertical; }
+}
+
+.motivo-char-counter {
+    align-self: flex-end;
+    font-size: var(--app-fs-meta);
+    color: ds.$text-muted;
+
+    &.motivo-char-near {
+        color: ds.$danger;
+        font-weight: 600;
+    }
+}
+
+.native-input-number {
+    inline-size: 4rem;
+    padding: 0.5rem;
+    border: 1px solid ds.$border;
+    border-radius: ds.$radius;
+    font-size: 1rem;
+    text-align: center;
+    outline: none;
+
+    &:focus { border-color: ds.$primary; }
+}

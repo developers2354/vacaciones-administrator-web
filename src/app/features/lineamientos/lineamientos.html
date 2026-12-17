@@ -1,0 +1,101 @@
+<div class="page-container">
+    @if (uploading()) {
+        <app-loading-spinner [overlay]="true" message="Subiendo documento..."></app-loading-spinner>
+    }
+
+    <div class="section-bar">
+        <h2 class="section-title">Configurar lineamientos</h2>
+    </div>
+
+    <section class="doc-card" aria-labelledby="doc-vigente-title">
+        <h3 class="doc-card__header" id="doc-vigente-title">Documento vigente</h3>
+
+        <div class="doc-card__body">
+            @if (loading()) {
+                <div class="doc-loading">
+                    <app-loading-spinner message="Consultando lineamientos..."></app-loading-spinner>
+                </div>
+            } @else if (metadata()?.existe) {
+                <div class="doc-row">
+                    <span class="doc-icon" aria-hidden="true">
+                        <span class="clt clt-description"></span>
+                        <span class="doc-icon__ext">PDF</span>
+                    </span>
+                    <div class="doc-info">
+                        <p class="doc-name">{{ metadata()?.nombreArchivo }}</p>
+                        <p class="doc-meta">
+                            <span>Actualizado el {{ formatDate(metadata()?.actualizadoEn) }}</span>
+                            <span>{{ formatSize(metadata()?.tamanoBytes) }}</span>
+                            <span class="doc-version">Versión {{ metadata()?.version }}</span>
+                        </p>
+                    </div>
+                    <div class="doc-actions">
+                        <button type="button" class="btn-outline" (click)="abrir(false)" [disabled]="opening()">
+                            Ver
+                        </button>
+                        <button type="button" class="btn-primary" (click)="abrir(true)" [disabled]="opening()">
+                            <span class="clt clt-download" aria-hidden="true"></span> Descargar
+                        </button>
+                    </div>
+                </div>
+            } @else {
+                <p class="empty-state">Aún no se han publicado los lineamientos.</p>
+            }
+        </div>
+    </section>
+
+    @if (canUpload()) {
+        <section class="doc-card" aria-labelledby="doc-upload-title">
+            <h3 class="doc-card__header" id="doc-upload-title">
+                {{ metadata()?.existe ? 'Actualizar documento' : 'Publicar documento' }}
+            </h3>
+
+            <div class="doc-card__body">
+                <p class="help">El nuevo archivo reemplaza el documento vigente para todos los colaboradores.</p>
+
+                <label class="dropzone" [class.is-dragover]="dragOver()" [class.has-error]="!!fileError()"
+                    (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)"
+                    (drop)="onDrop($event, fileInput)">
+                    <span class="dropzone__icon" aria-hidden="true">
+                        <span class="clt clt-cloud"></span>
+                    </span>
+                    <span class="dropzone__text">
+                        <strong>Selecciona un PDF</strong> o arrástralo aquí
+                    </span>
+                    <span class="dropzone__hint">Solo PDF · máximo 20 MB</span>
+                    <input #fileInput type="file" accept="application/pdf,.pdf" class="dropzone__input"
+                        aria-describedby="doc-upload-error" (change)="onFileSelected($event)" />
+                </label>
+
+                @if (fileError()) {
+                    <p class="form-error" id="doc-upload-error" role="alert">
+                        <span class="clt clt-alert-warning" aria-hidden="true"></span>
+                        {{ fileError() }}
+                    </p>
+                }
+
+                @if (selectedFile(); as file) {
+                    <div class="file-chip">
+                        <span class="doc-icon doc-icon--sm" aria-hidden="true">
+                            <span class="doc-icon__ext">PDF</span>
+                        </span>
+                        <span class="file-chip__info">
+                            <span class="file-chip__name">{{ file.name }}</span>
+                            <span class="file-chip__size">{{ formatSize(file.size) }} · listo para subir</span>
+                        </span>
+                        <button type="button" class="btn-ghost" (click)="quitarArchivo(fileInput)">
+                            Quitar<span class="visually-hidden"> {{ file.name }}</span>
+                        </button>
+                    </div>
+                }
+
+                <div class="upload-actions">
+                    <button type="button" class="btn-primary" (click)="subir(fileInput)"
+                        [disabled]="!selectedFile() || uploading()">
+                        Subir documento
+                    </button>
+                </div>
+            </div>
+        </section>
+    }
+</div>
