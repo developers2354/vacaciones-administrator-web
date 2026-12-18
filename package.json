@@ -76,6 +76,7 @@
     "tar": "^8.0.2",
     "msgpackr": "^2.1.4",
     "css-what": "^8.1.0",
+    "semver": "^7.8.6",
     "babel-plugin-istanbul": {
       "test-exclude": "^7.0.0"
     }
