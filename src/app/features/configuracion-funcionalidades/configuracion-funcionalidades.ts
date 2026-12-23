@@ -11,7 +11,7 @@ import { PopupComponent } from '../../shared/components/popup/popup.component';
 /** Textos de las funcionalidades conocidas; las demás se muestran con su descripción de BD. */
 const CATALOGO: Record<string, { titulo: string; detalle: string; alApagar: string }> = {
   DIAS_ADICIONALES: {
-    titulo: 'Días adicionales (RF22)',
+    titulo: 'Días adicionales',
     detalle: 'Permite a los jefes asignar días adicionales de vacaciones a sus colaboradores desde el portal y Colaborapp.',
     alApagar: 'Los jefes dejarán de ver la opción "Días adicionales" y cualquier asignación será rechazada, también desde Colaborapp.'
   }
